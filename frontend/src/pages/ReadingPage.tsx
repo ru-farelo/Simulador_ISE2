@@ -12,7 +12,6 @@ import { Panel } from '../components/ui/Panel'
 import { ScoreBand } from '../components/ui/ScoreBand'
 import { useCountdown } from '../hooks/useCountdown'
 import type {
-  ExamSource,
   ReadingExam,
   ReadingExamResult,
   Task1Submission,
@@ -43,7 +42,7 @@ export function ReadingPage() {
 
   const timer = useCountdown(TOTAL_SECONDS)
 
-  const loadExam = (mode: ExamSource) => {
+  const loadExam = () => {
     setPhase('loading')
     setLoadError(null)
     setResult(null)
@@ -53,7 +52,7 @@ export function ReadingPage() {
     setT3(emptyTask3())
     timer.reset(TOTAL_SECONDS)
     readingApi
-      .getExam(mode)
+      .getExam()
       .then((e) => {
         setExam(e)
         setPhase('ready')
@@ -61,7 +60,7 @@ export function ReadingPage() {
       .catch((err: unknown) => setLoadError(err instanceof ApiError ? err.message : 'Error desconocido'))
   }
 
-  useEffect(() => loadExam('fixed'), [])
+  useEffect(() => loadExam(), [])
 
   const handleSubmit = () => {
     if (!exam) return
@@ -87,7 +86,7 @@ export function ReadingPage() {
   }
 
   if (phase === 'loading' && !exam) return <LoadingState label="Preparando el examen…" />
-  if (loadError) return <ErrorState message={loadError} onRetry={() => loadExam('fixed')} />
+  if (loadError) return <ErrorState message={loadError} onRetry={() => loadExam()} />
   if (!exam) return null
 
   return (
@@ -121,17 +120,10 @@ export function ReadingPage() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => loadExam('fixed')}
+              onClick={() => loadExam()}
               className="border border-line px-3 py-1 font-mono text-xs uppercase tracking-wide text-ink-soft hover:text-ink"
             >
-              Examen real (Julio)
-            </button>
-            <button
-              type="button"
-              onClick={() => loadExam('generated')}
-              className="border border-line px-3 py-1 font-mono text-xs uppercase tracking-wide text-ink-soft hover:text-ink"
-            >
-              Generar con IA
+              Generar nuevo examen
             </button>
           </div>
 

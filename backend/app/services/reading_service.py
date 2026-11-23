@@ -2,7 +2,6 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from app.data.reading_exams import FIXED_EXAMS
 from app.models.db_models import GeneratedReadingExam, PracticeSession
 from app.models.reading_exam import (
     ExerciseResult,
@@ -23,21 +22,7 @@ from app.services.rag_service import format_context_block, log_retrieval, retrie
 
 # --------------------------------------------------------------- fetching
 
-def get_fixed_exam(exam_id: str | None = None) -> ReadingExamPublic:
-    if exam_id:
-        match = next((e for e in FIXED_EXAMS if e["id"] == exam_id), None)
-        if match is None:
-            raise ValueError(f"Unknown exam id: {exam_id}")
-    else:
-        match = FIXED_EXAMS[0]
-    return ReadingExamInternal(**match).to_public()
-
-
 def _load_exam_internal(db: Session, exam_id: str) -> ReadingExamInternal:
-    fixed = next((e for e in FIXED_EXAMS if e["id"] == exam_id), None)
-    if fixed is not None:
-        return ReadingExamInternal(**fixed)
-
     row = db.get(GeneratedReadingExam, exam_id)
     if row is None:
         raise ValueError(f"Unknown or expired exam id: {exam_id}")
@@ -165,8 +150,7 @@ def generate_exam(db: Session) -> ReadingExamPublic:
         system=GENERATE_SYSTEM_PROMPT,
         user_content=(
             "Write one new B2-level Reading exam set (Task 1, 2 and 3) on topics "
-            "of your choice, different from bullying, emotional intelligence and "
-            "family business."
+            "of your choice."
         ),
         tool_name="submit_exam",
         tool_description="Submit the generated Reading exam with all three tasks and their answer keys.",
