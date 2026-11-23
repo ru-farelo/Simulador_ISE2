@@ -1,4 +1,4 @@
-# Trinity ISE II — Simulador de examen
+# Trinity ISE II: simulador de examen
 
 Simulador local de examen oral y escrito para el Trinity ISE II (B2), con
 corrección por IA personalizada al contexto y a los errores recurrentes del
@@ -15,8 +15,8 @@ siguiente bloque.
 ## Arquitectura
 
 ```
-Simulador_Examen/
-├── backend/            FastAPI — único lugar que conoce ANTHROPIC_API_KEY
+Simulador_ISE2/
+├── backend/            FastAPI, único lugar que conoce ANTHROPIC_API_KEY
 │   └── app/
 │       ├── routers/    endpoints HTTP (delgados)
 │       ├── services/   lógica de negocio, RAG y llamadas a Claude
@@ -53,7 +53,7 @@ docker compose up -d vector_db
 Levanta Postgres con la extensión `pgvector` en el puerto `5433` del host
 (no `5432`, para no chocar con una instalación local de PostgreSQL si ya
 tienes una). Si el backend no encuentra el vector DB, las correcciones
-siguen funcionando con normalidad — el RAG simplemente no añade contexto
+siguen funcionando con normalidad, el RAG simplemente no añade contexto
 extra.
 
 ### 2. Backend
@@ -89,7 +89,7 @@ El script extrae el texto de cada PDF, lo trocea por párrafo/sección
 (`sentence-transformers`, sin API externa) y los guarda en pgvector. Es
 idempotente: si editas un PDF y vuelves a ejecutar el script, sus
 fragmentos se actualizan sin duplicarse. Los PDFs escaneados o con solo
-imágenes (sin texto seleccionable) se detectan y se omiten con un aviso —
+imágenes (sin texto seleccionable) se detectan y se omiten con un aviso;
 no hay OCR todavía.
 
 ### 4. Frontend
@@ -115,29 +115,29 @@ con persistencia de la base de datos SQLite en `backend/app/data/` y del
 vector DB en un volumen Docker. El frontend, de momento, se sigue
 ejecutando con `npm run dev` fuera de Docker (hot-reload más cómodo en
 desarrollo). Para ingerir `/context` con el backend en Docker, ejecuta el
-script de ingesta en tu entorno local (apuntando a `localhost:5433`) — es
+script de ingesta en tu entorno local (apuntando a `localhost:5433`). Es
 el mismo comando que en desarrollo local.
 
 ## Bases de datos
 
 - **SQLite** (`backend/app/data/app.db`): progreso, historial de sesiones
   de práctica con su puntuación/banda/errores, y el log de auditoría del
-  RAG (`rag_retrieval_logs`) — qué se buscó, qué fragmentos volvieron y
+  RAG (`rag_retrieval_logs`): qué se buscó, qué fragmentos volvieron y
   con qué score de similitud (consultable en `GET /api/rag/logs`).
 - **Postgres + pgvector** (`vector_db`, puerto `5433`): fragmentos de tu
   material propio con sus embeddings, usados para recuperación en cada
   corrección de Reading y Writing.
 
-## RAG — cómo se usa en la corrección
+## RAG: cómo se usa en la corrección
 
 Antes de pedirle a Claude que corrija una respuesta de texto libre
 (Reading: sinónimos/frases/resumen; Writing: la redacción completa), el
 backend recupera los 2-3 fragmentos más relevantes de tu propio material
 por similitud de embeddings y los añade como contexto al prompt. Cada
-recuperación queda registrada — puedes auditar la calidad vía
+recuperación queda registrada, así que puedes auditar la calidad vía
 `GET /api/rag/logs`.
 
-## Práctica diaria — Aprendizaje y Refuerzo
+## Práctica diaria: Aprendizaje y Refuerzo
 
 Dos bloques de repetición espaciada (SM-2) sobre vocabulario, gramática,
 fillers/conectores y pronunciación, con ejercicios de producción activa
@@ -152,10 +152,10 @@ fillers/conectores y pronunciación, con ejercicios de producción activa
   de frases, etc.).
 - **Bloque 2 (Refuerzo):** se puebla solo, a partir de los errores reales
   que Claude detecta en tus sesiones de Reading/Writing/Speaking
-  (`practice_sessions.errors`) — frases con el error para detectar y
+  (`practice_sessions.errors`): frases con el error para detectar y
   corregir tú mismo, sin pista.
 
-### Cita — New General Service List (NGSL)
+### Cita: New General Service List (NGSL)
 
 El vocabulario general de alta frecuencia (categoría `general`) usa las
 500 palabras más frecuentes de la **New General Service List (NGSL)**:
@@ -173,8 +173,11 @@ específicamente para este proyecto, no proceden de la NGSL.
 ## Variables de entorno (`backend/.env`)
 
 Ver `backend/.env.example` para la lista completa y su descripción. Nunca
-subas `backend/.env` a git — ya está en `.gitignore`.
+subas `backend/.env` a git, ya está en `.gitignore`.
 
+## Resumen de arranque
+
+```bash
 # 1. Vector DB (Postgres/pgvector vía Docker)
 docker compose up -d vector_db
 
@@ -186,3 +189,24 @@ uvicorn app.main:app --reload --port 8000
 # 3. Frontend
 cd frontend
 npm run dev
+```
+
+## Limitaciones y próximos pasos
+
+- El clasificador de errores basado en ERRANT (FCE / W&I+LOCNESS) todavía
+  no está implementado; los errores recurrentes los detecta el modelo.
+- La ingesta de PDFs no hace OCR: los escaneados sin texto seleccionable
+  se omiten.
+- El examen de Reading es fijo y está pensado para uso personal; no hay
+  generador de exámenes nuevos.
+- No hay tests automatizados ni autenticación: está pensado para ejecutarse
+  en local y para un único usuario.
+
+## Cómo se ha construido
+
+El modelo se usa en tiempo de ejecución para
+corregir las respuestas (ver arriba).
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
