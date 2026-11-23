@@ -22,7 +22,7 @@ Simulador_ISE2/
 │       ├── services/   lógica de negocio, RAG y llamadas a Claude
 │       ├── models/     esquemas Pydantic + modelos SQLAlchemy
 │       ├── core/       config y conexiones a base de datos (app + vectorial)
-│       └── data/       examen fijo de Reading + propuestas fijas de Writing
+│       └── data/       propuestas fijas de Writing y textos de Listening
 │   └── scripts/        script de ingesta de /context al RAG
 ├── frontend/           Vite + React + TypeScript + Tailwind CSS
 ├── context/            Tus PDFs y apuntes propios (ingeridos para el RAG)
@@ -197,8 +197,9 @@ npm run dev
   no está implementado; los errores recurrentes los detecta el modelo.
 - La ingesta de PDFs no hace OCR: los escaneados sin texto seleccionable
   se omiten.
-- El examen de Reading es fijo y está pensado para uso personal; no hay
-  generador de exámenes nuevos.
+- Los exámenes de Reading se generan con el modelo en cada sesión: la
+  calidad y la dificultad B2 dependen del prompt y no están validadas
+  contra papers oficiales.
 - No hay tests automatizados ni autenticación: está pensado para ejecutarse
   en local y para un único usuario.
 
