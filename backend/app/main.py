@@ -1,3 +1,7 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -6,9 +10,23 @@ from app.core.db import init_db
 from app.core.vector_db import init_vector_db
 from app.routers import dashboard, learning, listening, planner, rag, reading, reinforcement, speaking, writing
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
+
 settings = get_settings()
 
-app = FastAPI(title="Trinity ISE II Coach API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    try:
+        init_vector_db()
+    except Exception as exc:  # noqa: BLE001 — RAG is optional, never block the API on it
+        logger.warning("Vector DB unavailable, RAG will be disabled: %s", exc)
+    yield
+
+
+app = FastAPI(title="Trinity ISE II Coach API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -17,15 +35,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
-    try:
-        init_vector_db()
-    except Exception as exc:  # noqa: BLE001 — RAG is optional, never block the API on it
-        print(f"[startup] Vector DB unavailable, RAG will be disabled: {exc}")
 
 
 app.include_router(dashboard.router)
