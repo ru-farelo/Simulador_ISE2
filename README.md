@@ -14,6 +14,75 @@ RAG sobre material propio integrado en las cuatro correcciones. El
 clasificador de errores basado en ERRANT (FCE / W&I+LOCNESS) llega en el
 siguiente bloque.
 
+## Funcionalidades
+
+El simulador reproduce las cuatro partes del examen y cierra el ciclo:
+cada corrección detecta errores, esos errores alimentan la práctica
+diaria, y el dashboard muestra la evolución.
+
+### Writing (Task 4)
+
+![Writing](docs/img/writing.png)
+
+- Propuestas fijas de los cuatro géneros del examen (essay, article,
+  letter, review) o generadas con IA, sin repetir género dos veces
+  seguidas.
+- Cronómetro de 40 minutos y contador de palabras frente al rango
+  oficial (150-180).
+- Corrección con banda (Distinction / Merit / Pass / Not yet), resumen,
+  puntos fuertes, lista de errores con su corrección y una frase modelo.
+  El feedback tiene en cuenta el registro esperado para cada género.
+
+### Speaking & Listening
+
+![Speaking & Listening](docs/img/speaking.png)
+
+Una sesión única de 20 minutos con las cuatro partes del examen oral:
+
+- **Topic:** el candidato prepara su tema y lo presenta (≈2 min); el
+  examinador virtual hace preguntas sobre lo que ha dicho.
+- **Collaborative:** los papeles se invierten: el examinador plantea un
+  dilema y va soltando la información poco a poco, y el candidato tiene
+  que sacársela con preguntas.
+- **Conversation:** diálogo sobre un tema del temario (medio ambiente,
+  sociedad, trabajo, educación…).
+- **Independent Listening:** un texto leído en voz alta (TTS) con una
+  pregunta general tras la primera escucha y una de detalle tras la
+  segunda.
+
+Se puede responder por **voz** (reconocimiento de voz del navegador) o
+por texto. La corrección valora por separado estructura, gramática,
+fluidez e interacción.
+
+### Reading (Task 1, 2 y 3)
+
+Exámenes generados con IA en cada sesión, con los formatos del examen:
+huecos, verdadero/falso, emparejamiento y selección múltiple. Las
+preguntas cerradas se corrigen de forma determinista (sin IA); solo las
+respuestas de texto libre pasan por el modelo.
+
+### Práctica diaria
+
+![Práctica diaria](docs/img/practica-diaria.png)
+
+Repetición espaciada (SM-2) en dos bloques, siempre con producción
+activa (escribir, transformar o hablar), nunca elegir de una lista:
+
+- **Aprendizaje:** vocabulario, gramática, fillers, conectores y
+  pronunciación, extraídos del material propio del candidato más las 500
+  palabras más frecuentes de la NGSL.
+- **Refuerzo:** se rellena solo con los errores reales detectados en las
+  correcciones. El candidato tiene que encontrar y corregir el error sin
+  pistas.
+
+Un plan del día combina lo que toca repasar de ambos bloques con las
+categorías de error más frecuentes.
+
+### Dashboard
+
+Racha de días practicando, actividad de la semana, progreso por destreza
+y errores recurrentes agrupados por categoría.
+
 ## Arquitectura
 
 ```
