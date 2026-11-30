@@ -225,11 +225,6 @@ del backend, y el lint, el type-check y el build del frontend.
 - No hay autenticación: está pensado para ejecutarse en local y para un
   único usuario.
 
-## Cómo se ha construido
-
-El modelo se usa en tiempo de ejecución para
-corregir las respuestas (ver arriba).
-
 ## Licencia
 
 MIT. Ver [LICENSE](LICENSE).
