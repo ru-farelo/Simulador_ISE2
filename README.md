@@ -1,5 +1,7 @@
 # Trinity ISE II: simulador de examen
 
+[![CI](https://github.com/ru-farelo/Simulador_ISE2/actions/workflows/ci.yml/badge.svg)](https://github.com/ru-farelo/Simulador_ISE2/actions/workflows/ci.yml)
+
 Simulador local de examen oral y escrito para el Trinity ISE II (B2), con
 corrección por IA personalizada al contexto y a los errores recurrentes del
 candidato.
@@ -197,10 +199,17 @@ npm run dev
 cd backend
 pip install -r requirements-dev.txt
 python -m pytest
+ruff check app scripts tests
 ```
 
-Cubren el troceado de documentos del RAG (`chunking.py`) y el algoritmo
-de repetición espaciada (`spaced_repetition.py`).
+Cubren el troceado de documentos del RAG (`chunking.py`), el algoritmo de
+repetición espaciada (`spaced_repetition.py`), las bandas de puntuación y
+el cliente de Claude (con un cliente falso, sin llamadas reales a la API:
+errores de red, respuestas cortadas por `max_tokens`, llamada a la
+herramienta ausente).
+
+GitHub Actions ejecuta en cada push y pull request el lint y los tests
+del backend, y el lint, el type-check y el build del frontend.
 
 ## Limitaciones y próximos pasos
 
@@ -211,9 +220,8 @@ de repetición espaciada (`spaced_repetition.py`).
 - Los exámenes de Reading se generan con el modelo en cada sesión: la
   calidad y la dificultad B2 dependen del prompt y no están validadas
   contra papers oficiales.
-- Los tests automatizados cubren de momento la lógica pura (troceado del
-  RAG y repetición espaciada SM-2), no los endpoints ni las llamadas al
-  modelo.
+- Los tests automatizados cubren la lógica pura y el cliente de Claude,
+  pero todavía no los endpoints de extremo a extremo.
 - No hay autenticación: está pensado para ejecutarse en local y para un
   único usuario.
 
