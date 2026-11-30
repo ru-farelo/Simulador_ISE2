@@ -37,7 +37,7 @@ def sm2_update(
 
 
 def next_due_date(interval_days: int, today: dt.date | None = None) -> dt.date:
-    today = today or dt.datetime.now(dt.timezone.utc).date()
+    today = today or dt.datetime.now(dt.UTC).date()
     return today + dt.timedelta(days=interval_days)
 
 

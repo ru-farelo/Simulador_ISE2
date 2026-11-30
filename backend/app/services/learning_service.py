@@ -46,7 +46,7 @@ from app.services.spaced_repetition import next_due_date, quality_from_correct, 
 # --------------------------------------------------------------- helpers
 
 def _today() -> dt.date:
-    return dt.datetime.now(dt.timezone.utc).date()
+    return dt.datetime.now(dt.UTC).date()
 
 
 def _primary_term(term: str) -> str:
@@ -260,7 +260,7 @@ def _fill_prompt_cache(
         return
 
     prompts = generator(needs_prompt)
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     for it in needs_prompt:
         if it.id in prompts:
             it.cached_prompt = prompts[it.id]
@@ -420,7 +420,11 @@ GRAMMAR_PHASE2_GRADE_SYSTEM = (
 def _grade_vocab(item: LearningItem, answer: str) -> tuple[bool, str, None]:
     result = structured_completion(
         system=VOCAB_GRADE_SYSTEM,
-        user_content=f"Target term: {item.term}\nSentence with gap: {_make_gap_sentence(item.example, item.term)}\nCandidate's answer: {answer or '(left blank)'}",
+        user_content=(
+            f"Target term: {item.term}\n"
+            f"Sentence with gap: {_make_gap_sentence(item.example, item.term)}\n"
+            f"Candidate's answer: {answer or '(left blank)'}"
+        ),
         tool_name="submit_grade",
         tool_description="Submit the grading result.",
         input_schema=GRADE_SCHEMA,
@@ -535,7 +539,7 @@ def review_item(db: Session, item_id: int, request: LearningReviewRequest) -> Le
         progress.ease_factor, progress.interval_days, progress.repetitions, quality
     )
     progress.due_date = next_due_date(progress.interval_days, today=_today())
-    progress.last_reviewed_at = dt.datetime.now(dt.timezone.utc)
+    progress.last_reviewed_at = dt.datetime.now(dt.UTC)
     progress.last_result = "correct" if correct else "incorrect"
     progress.last_feedback = feedback
     progress.last_corrected_answer = corrected
@@ -604,7 +608,7 @@ def _review_grammar_phase2(db: Session, item: LearningItem, request: LearningRev
         )
 
     progress.due_date = next_due_date(progress.interval_days, today=_today())
-    progress.last_reviewed_at = dt.datetime.now(dt.timezone.utc)
+    progress.last_reviewed_at = dt.datetime.now(dt.UTC)
     progress.last_result = "correct" if correct else "incorrect"
     progress.last_feedback = feedback
     progress.last_corrected_answer = corrected

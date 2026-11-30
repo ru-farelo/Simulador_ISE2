@@ -114,7 +114,9 @@ def _persist_transcript(db: Session, conversation_id: str, task_name: str, turns
 
 def get_examiner_turn(db: Session, task_name: SpeakingTaskName, request: SpeakingTurnRequest) -> SpeakingTurnResponse:
     history, context = request.history, request.context
-    system_prompt = TASK_INSTRUCTIONS[task_name].format(**context) if task_name == "conversation" else TASK_INSTRUCTIONS[task_name]
+    system_prompt = TASK_INSTRUCTIONS[task_name]
+    if task_name == "conversation":
+        system_prompt = system_prompt.format(**context)
 
     candidate_turns = sum(1 for t in history if t.role == "candidate")
     followup_answers = candidate_turns - 1 if task_name == "topic" and candidate_turns > 0 else candidate_turns

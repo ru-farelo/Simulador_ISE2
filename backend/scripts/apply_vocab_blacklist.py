@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import delete, func, select  # noqa: E402
+from sqlalchemy import delete, select  # noqa: E402
 
 from app.core.db import SessionLocal, init_db  # noqa: E402
 from app.data.vocab_blacklist import VOCAB_BLACKLIST  # noqa: E402

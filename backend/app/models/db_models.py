@@ -22,7 +22,7 @@ class PracticeSession(Base):
     skill: Mapped[str] = mapped_column(String(20), index=True)  # reading|listening|writing|speaking
     sub_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc), index=True
+        DateTime, default=lambda: dt.datetime.now(dt.UTC), index=True
     )
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -55,7 +55,7 @@ class SpeakingTranscriptTurn(Base):
     text: Mapped[str] = mapped_column(Text)
     session_id: Mapped[int | None] = mapped_column(ForeignKey("practice_sessions.id"), nullable=True, index=True)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc)
+        DateTime, default=lambda: dt.datetime.now(dt.UTC)
     )
 
 
@@ -70,7 +70,7 @@ class GeneratedReadingExam(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     payload: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc)
+        DateTime, default=lambda: dt.datetime.now(dt.UTC)
     )
 
 
@@ -87,7 +87,7 @@ class RagRetrievalLog(Base):
     used_in: Mapped[str] = mapped_column(String(50))
     results: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc), index=True
+        DateTime, default=lambda: dt.datetime.now(dt.UTC), index=True
     )
 
 
@@ -117,7 +117,7 @@ class LearningItem(Base):
     category: Mapped[str] = mapped_column(String(100))
     source_file: Mapped[str] = mapped_column(String(500), index=True)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc)
+        DateTime, default=lambda: dt.datetime.now(dt.UTC)
     )
     # Grammar/filler/connector items need a freshly generated exercise
     # (prompt_sentence or opener) each time they're due — but generating
@@ -141,7 +141,7 @@ class ItemProgress(Base):
     ease_factor: Mapped[float] = mapped_column(Float, default=2.5)
     interval_days: Mapped[int] = mapped_column(Integer, default=0)
     repetitions: Mapped[int] = mapped_column(Integer, default=0)
-    due_date: Mapped[dt.date] = mapped_column(Date, default=lambda: dt.datetime.now(dt.timezone.utc).date())
+    due_date: Mapped[dt.date] = mapped_column(Date, default=lambda: dt.datetime.now(dt.UTC).date())
     last_reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
     last_result: Mapped[str | None] = mapped_column(String(20), nullable=True)  # correct|incorrect
     # The AI's explanation for the most recent review, previously generated
@@ -170,9 +170,9 @@ class ErrorReinforcement(Base):
     ease_factor: Mapped[float] = mapped_column(Float, default=2.5)
     interval_days: Mapped[int] = mapped_column(Integer, default=0)
     repetitions: Mapped[int] = mapped_column(Integer, default=0)
-    due_date: Mapped[dt.date] = mapped_column(Date, default=lambda: dt.datetime.now(dt.timezone.utc).date())
+    due_date: Mapped[dt.date] = mapped_column(Date, default=lambda: dt.datetime.now(dt.UTC).date())
     last_reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
     last_feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc)
+        DateTime, default=lambda: dt.datetime.now(dt.UTC)
     )

@@ -45,7 +45,7 @@ def ingest_file(pdf_path: Path, context_root: Path, db) -> tuple[str, int]:
     embeddings = embed_texts(chunks)
 
     db.execute(delete(ContextChunk).where(ContextChunk.source == relative))
-    for idx, (chunk_text, embedding) in enumerate(zip(chunks, embeddings)):
+    for idx, (chunk_text, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
         db.add(ContextChunk(source=relative, chunk_index=idx, content=chunk_text, embedding=embedding))
     db.commit()
     return relative, len(chunks)
