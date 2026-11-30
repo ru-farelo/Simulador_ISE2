@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Only what the unit tests need: the heavy ML stack (torch, spaCy) stays
+      # out of CI, and nothing here calls the real Anthropic API.
+      - name: Install test dependencies
+        run: pip install pytest==8.3.4 ruff==0.8.4 anthropic==0.42.0 pydantic==2.10.4 pydantic-settings==2.7.1 httpx==0.28.1
+      - name: Lint
+        run: ruff check app scripts tests
+      - name: Tests
+        run: pytest -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check and build
+        run: npm run build
