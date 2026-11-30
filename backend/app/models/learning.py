@@ -5,7 +5,7 @@ pronunciation, generated fresh) and reviewed via SM-2.
 """
 
 import datetime as dt
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -56,7 +56,7 @@ class DuePronunciationItem(BaseModel):
 
 
 DueItem = Annotated[
-    Union[DueVocabItem, DueGrammarItem, DueFillerItem, DuePronunciationItem],
+    DueVocabItem | DueGrammarItem | DueFillerItem | DuePronunciationItem,
     Field(discriminator="type"),
 ]
 

@@ -198,7 +198,8 @@ def _grade_multi_select(label: str, exercise: MultiSelectExerciseInternal, selec
         should_select = option.id in correct_set
         is_correct = should_select == (option.id in selected_set)
         correct_count += is_correct
-        items.append(ItemFeedback(id=option.id, correct=is_correct, expected="select" if should_select else "leave unselected"))
+        expected = "select" if should_select else "leave unselected"
+        items.append(ItemFeedback(id=option.id, correct=is_correct, expected=expected))
     return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.options), items=items)
 
 
@@ -305,7 +306,9 @@ def grade_submission(db: Session, submission: ReadingExamSubmission) -> ReadingE
 
     # Task 3 — fully deterministic, no free text at all
     t3_ex_15 = _grade_matching("Task 3 – 1-5 (which text)", exam.task3.exercise_1_5, submission.task3.exercise_1_5)
-    t3_ex_610 = _grade_multi_select("Task 3 – 6-10 (true statements)", exam.task3.exercise_6_10, submission.task3.exercise_6_10)
+    t3_ex_610 = _grade_multi_select(
+        "Task 3 – 6-10 (true statements)", exam.task3.exercise_6_10, submission.task3.exercise_6_10
+    )
 
     gapfill_items = _collect_gapfill_items(exam, submission)
 

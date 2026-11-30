@@ -22,7 +22,7 @@ def _compute_streak(session_dates: set[dt.date], today: dt.date) -> int:
 
 def get_summary(db: Session) -> DashboardSummary:
     sessions = db.query(PracticeSession).all()
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(dt.UTC).date()
 
     session_dates = {s.created_at.date() for s in sessions}
     streak_days = _compute_streak(session_dates, today)

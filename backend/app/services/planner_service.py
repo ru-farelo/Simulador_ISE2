@@ -56,7 +56,7 @@ def get_today_plan(db: Session) -> PlannerToday:
     summary = dashboard_service.get_summary(db)
 
     return PlannerToday(
-        date=dt.datetime.now(dt.timezone.utc).date(),
+        date=dt.datetime.now(dt.UTC).date(),
         blocks=blocks,
         total_due=sum(b.due_count for b in blocks),
         top_error_categories=summary.top_error_categories,
