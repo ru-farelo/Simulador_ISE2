@@ -191,6 +191,17 @@ cd frontend
 npm run dev
 ```
 
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Cubren el troceado de documentos del RAG (`chunking.py`) y el algoritmo
+de repetición espaciada (`spaced_repetition.py`).
+
 ## Limitaciones y próximos pasos
 
 - El clasificador de errores basado en ERRANT (FCE / W&I+LOCNESS) todavía
@@ -200,8 +211,11 @@ npm run dev
 - Los exámenes de Reading se generan con el modelo en cada sesión: la
   calidad y la dificultad B2 dependen del prompt y no están validadas
   contra papers oficiales.
-- No hay tests automatizados ni autenticación: está pensado para ejecutarse
-  en local y para un único usuario.
+- Los tests automatizados cubren de momento la lógica pura (troceado del
+  RAG y repetición espaciada SM-2), no los endpoints ni las llamadas al
+  modelo.
+- No hay autenticación: está pensado para ejecutarse en local y para un
+  único usuario.
 
 ## Cómo se ha construido
 
