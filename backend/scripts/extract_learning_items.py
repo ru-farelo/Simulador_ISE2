@@ -17,7 +17,8 @@ app/data/vocab_blacklist.py and silently dropped if too basic for B2.
 
 Run from backend/:
     venv/Scripts/python.exe scripts/extract_learning_items.py
-    venv/Scripts/python.exe scripts/extract_learning_items.py --only 5_Vocabulario_Tematico_B2.docx.pdf,1_Conectores_Fillers_B2.docx.pdf
+    venv/Scripts/python.exe scripts/extract_learning_items.py \
+        --only 5_Vocabulario_Tematico_B2.docx.pdf,1_Conectores_Fillers_B2.docx.pdf
 """
 
 import argparse
@@ -188,7 +189,7 @@ def main() -> None:
     print(f"Processing {len(sources)} source file(s)\n")
 
     db = SessionLocal()
-    total, by_type = 0, {}
+    total = 0
     try:
         for source in sources:
             count = extract_file(db, source)

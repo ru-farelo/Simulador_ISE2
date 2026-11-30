@@ -96,7 +96,7 @@ def sync_from_sessions(db: Session) -> int:
             if (session.id, excerpt) in existing:
                 continue
 
-            today = dt.datetime.now(dt.timezone.utc).date()
+            today = dt.datetime.now(dt.UTC).date()
             db.add(
                 ErrorReinforcement(
                     error_category=category,
@@ -132,7 +132,7 @@ def sync_from_sessions(db: Session) -> int:
 
 def count_due_reinforcement(db: Session) -> int:
     sync_from_sessions(db)
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(dt.UTC).date()
     return db.execute(
         select(func.count(ErrorReinforcement.id)).where(ErrorReinforcement.due_date <= today)
     ).scalar_one()
@@ -141,7 +141,7 @@ def count_due_reinforcement(db: Session) -> int:
 def get_due_reinforcement(db: Session, limit: int = 5) -> list[DueReinforcementItem]:
     sync_from_sessions(db)
 
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(dt.UTC).date()
     stmt = (
         select(ErrorReinforcement)
         .where(ErrorReinforcement.due_date <= today)
@@ -200,7 +200,7 @@ def review_reinforcement(db: Session, item_id: int, request: ReinforcementReview
         item.ease_factor, item.interval_days, item.repetitions, quality
     )
     item.due_date = next_due_date(item.interval_days)
-    item.last_reviewed_at = dt.datetime.now(dt.timezone.utc)
+    item.last_reviewed_at = dt.datetime.now(dt.UTC)
     item.last_feedback = grading["feedback"]
     db.commit()
 

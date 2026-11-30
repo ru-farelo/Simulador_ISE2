@@ -22,5 +22,5 @@ class ContextChunk(VectorBase):
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list] = mapped_column(Vector(EMBEDDING_DIM))
     created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime, default=lambda: dt.datetime.now(dt.timezone.utc)
+        DateTime, default=lambda: dt.datetime.now(dt.UTC)
     )
