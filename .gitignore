@@ -31,3 +31,9 @@ Thumbs.db
 
 # Test cache
 .pytest_cache/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
