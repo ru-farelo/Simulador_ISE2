@@ -1,0 +1,10 @@
+# Dependencias mínimas para lint y tests unitarios en CI.
+# El stack pesado de ML (torch, spaCy, sentence-transformers) se queda fuera
+# a propósito, y los tests nunca llaman a la API real de Anthropic.
+pytest==8.3.4
+pytest-cov==6.0.0
+ruff==0.8.4
+anthropic==0.42.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+httpx==0.28.1
