@@ -4,10 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Permisos mínimos: el CI solo necesita leer el código.
+permissions:
+  contents: read
+
+# Si llega un push nuevo a la misma rama/PR, cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -16,17 +27,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Only what the unit tests need: the heavy ML stack (torch, spaCy) stays
-      # out of CI, and nothing here calls the real Anthropic API.
+          cache: pip
+          cache-dependency-path: backend/requirements-ci.txt
+      # Solo lo que necesitan los tests unitarios (ver requirements-ci.txt):
+      # el stack pesado de ML queda fuera y nada llama a la API real de Anthropic.
       - name: Install test dependencies
-        run: pip install pytest==8.3.4 ruff==0.8.4 anthropic==0.42.0 pydantic==2.10.4 pydantic-settings==2.7.1 httpx==0.28.1
+        run: pip install -r requirements-ci.txt
       - name: Lint
         run: ruff check app scripts tests
       - name: Tests
-        run: pytest -v
+        # Umbral de cobertura = suelo actual (~8 %). Súbelo a medida que crezcan los tests.
+        run: pytest -v --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=7
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend

@@ -1,0 +1,73 @@
+# Simulador_ISE2
+
+Simulador local del examen Trinity ISE II (B2) con corrección por IA y RAG sobre
+material propio. Backend FastAPI + frontend Vite/React/TypeScript. Detalles de
+funcionalidades y arranque en `README.md`.
+
+## Estructura
+
+- `backend/app/routers/`: endpoints HTTP, delgados.
+- `backend/app/services/`: lógica de negocio, RAG y llamadas a Claude.
+- `backend/app/models/`: esquemas Pydantic y modelos SQLAlchemy.
+- `backend/app/core/`: config y conexiones (SQLite y pgvector).
+- `backend/tests/`: tests unitarios (pytest).
+- `frontend/`: Vite + React + TypeScript + Tailwind.
+- `context/`: material personal del candidato. **Nunca se commitea** (ver `.gitignore`).
+
+## Comandos
+
+Backend (desde `backend/`, Python 3.12):
+
+```bash
+pip install -r requirements-ci.txt          # lo mínimo para lint y tests
+ruff check app scripts tests                # lint
+pytest -v --cov=app                         # tests con cobertura
+uvicorn app.main:app --reload --port 8000   # arrancar (requiere requirements.txt y .env)
+```
+
+Frontend (desde `frontend/`, Node 22):
+
+```bash
+npm ci               # instalar desde el lockfile
+npm run lint         # oxlint
+npm run build        # tsc -b + vite build (type-check incluido)
+npm run dev          # servidor de desarrollo en :5173
+```
+
+## Antes de dar algo por terminado
+
+Ejecuta en local los mismos comandos que el CI (`.github/workflows/ci.yml`):
+lint y tests del backend; lint y build del frontend. No se da un cambio por bueno
+con el CI en rojo.
+
+## Reglas de trabajo
+
+- **Nada directo a `main`.** Todo cambio va en una rama y se mergea por pull request
+  con el CI en verde. Ramas con prefijo: `feat/`, `fix/`, `chore/`, `docs/`.
+- **Cambios en `.github/workflows/`**: se prueban en una rama/PR antes de mergear
+  (el workflow tiene `workflow_dispatch` para lanzarlo a mano).
+- **Dependencias con versión fijada.** Backend: `requirements.txt` (producción) y
+  `requirements-ci.txt` (CI). Frontend: `package-lock.json`. Dependabot propone
+  las actualizaciones semanales; se revisan como cualquier PR.
+- **Los tests nunca llaman a la API real de Anthropic ni a pgvector.** Se mockean.
+  El CI no instala torch, spaCy ni sentence-transformers a propósito.
+- **Cobertura:** el umbral de `--cov-fail-under` en el CI es el suelo actual. Al
+  añadir tests, súbelo; nunca lo bajes para hacer pasar un PR.
+- **Secretos:** `ANTHROPIC_API_KEY` solo en `backend/.env` (ignorado por git).
+  Nunca en el frontend, en el código ni en los workflows.
+
+## Convenciones de código
+
+- Python: `ruff` con `line-length = 120`, reglas `E, F, W, I, B, UP` (config en
+  `backend/pyproject.toml`). Los routers solo orquestan; la lógica va en `services/`.
+- TypeScript: `oxlint` y `tsc` estricto; el build debe pasar sin errores de tipos.
+- Mensajes de commit en español o inglés, cortos y en imperativo.
+
+## Pendiente (deuda conocida)
+
+- `ruff format` reformatearía unos 20 ficheros del backend. Se hará en una PR
+  aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
+- Cobertura muy baja (~8 %): los servicios de Reading, Writing, Speaking y RAG
+  no tienen tests.
+- Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
+  `backend` y `frontend`.
