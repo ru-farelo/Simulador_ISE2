@@ -55,6 +55,9 @@ con el CI en rojo.
   añadir tests, súbelo; nunca lo bajes para hacer pasar un PR.
 - **Secretos:** `ANTHROPIC_API_KEY` solo en `backend/.env` (ignorado por git).
   Nunca en el frontend, en el código ni en los workflows.
+- **Autoría de commits y PR.** No menciones a Claude ni uses `Co-Authored-By`,
+  `Claude-Session` ni "Generated with" en commits, PR ni ficheros del repo: el
+  autor es el usuario.
 
 ## Convenciones de código
 
