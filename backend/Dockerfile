@@ -13,8 +13,17 @@ WORKDIR /srv
 # en el volumen montado en /srv/app/data (ver docker-compose.yml).
 RUN useradd --create-home --uid 1000 app
 
+# torch llega como dependencia de sentence-transformers. En Linux, el de PyPI
+# trae ~2 GB de librerías CUDA que el contenedor no usa (no tiene GPU). Se
+# instala antes la build solo-CPU del índice oficial de PyTorch, con la misma
+# versión que resolvería pip; así el siguiente pip ve torch ya satisfecho.
+# Al subir sentence-transformers, revisa que esta versión siga siendo válida.
+ARG TORCH_VERSION=2.15.0
+RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch==${TORCH_VERSION}"
+
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt \
+    && python -c "import torch; assert not torch.cuda.is_available() and torch.version.cuda is None, 'torch con CUDA'; print('torch', torch.__version__)"
 
 COPY --chown=app:app app ./app
 RUN mkdir -p /srv/app/data && chown app:app /srv/app/data
