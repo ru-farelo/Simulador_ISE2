@@ -82,7 +82,10 @@ por bueno con el CI en rojo.
 
 - `ruff format` reformatearía unos 20 ficheros del backend. Se hará en una PR
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
-- Cobertura muy baja (~8 %): los servicios de Reading, Writing, Speaking y RAG
-  no tienen tests.
+- Cobertura baja (~25 %): Writing tiene tests; los servicios de Reading,
+  Speaking y RAG todavía no.
+- Writing: dos bugs conocidos, marcados `xfail` en `tests/test_writing_service.py`
+  (sesión guardada antes de validar la respuesta de la IA; género inválido da
+  500 en vez de 502).
 - Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
   `backend` y `frontend`.
