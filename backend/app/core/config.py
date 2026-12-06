@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3:8b"
     cors_origins: str = "http://localhost:5173"
     database_path: str = "./app/data/app.db"
-    vector_db_url: str = "postgresql://ise2:ise2@localhost:5432/ise2_vectors"
+    vector_db_url: str = "postgresql+psycopg2://ise2:ise2@localhost:5432/ise2_vectors"
     embedding_model: str = "all-MiniLM-L6-v2"
     context_dir: str = "../context"
 
