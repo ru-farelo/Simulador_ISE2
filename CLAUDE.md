@@ -34,11 +34,23 @@ npm run build        # tsc -b + vite build (type-check incluido)
 npm run dev          # servidor de desarrollo en :5173
 ```
 
+Pre-commit (desde la raíz; una vez por clon):
+
+```bash
+pip install pre-commit && pre-commit install   # activa los hooks en cada commit
+pre-commit run --all-files                     # pasarlos a mano sobre todo el repo
+```
+
+Hooks en `.pre-commit-config.yaml`: ruff (misma versión que el CI), gitleaks
+(secretos) y comprobaciones básicas (fin de fichero, espacios, YAML, ficheros
+grandes). Si subes la versión de ruff o gitleaks, súbela también en el CI.
+
 ## Antes de dar algo por terminado
 
 Ejecuta en local los mismos comandos que el CI (`.github/workflows/ci.yml`):
-lint y tests del backend; lint y build del frontend. No se da un cambio por bueno
-con el CI en rojo.
+lint y tests del backend; lint y build del frontend; `pre-commit run --all-files`.
+El job `secrets` del CI escanea toda la historia con gitleaks. No se da un cambio
+por bueno con el CI en rojo.
 
 ## Reglas de trabajo
 

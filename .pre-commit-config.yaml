@@ -1,0 +1,26 @@
+# Comprobaciones que se ejecutan en local antes de cada commit.
+# Instalar una vez:  pip install pre-commit && pre-commit install
+# Ejecutar a mano:   pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-added-large-files
+
+  # Misma versión de ruff que el CI (backend/requirements-ci.txt):
+  # si no coinciden, un commit puede pasar en local y fallar en el CI.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        files: ^backend/
+
+  # Busca claves y contraseñas en lo que vas a commitear.
+  # Misma versión que el job "secrets" del CI.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
