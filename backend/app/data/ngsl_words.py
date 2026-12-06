@@ -63,4 +63,3 @@ NGSL_TOP_500: list[str] = [
     'white', 'date', 'practice', 'model', 'raise', 'customer', 'front', 'explain', 'door', 'outside',
     'behind', 'economic', 'site', 'approach', 'teacher', 'land', 'charge', 'finally', 'sign', 'claim',
 ]
-
