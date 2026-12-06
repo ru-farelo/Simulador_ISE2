@@ -8,3 +8,9 @@ anthropic==0.42.0
 pydantic==2.10.4
 pydantic-settings==2.7.1
 httpx==0.28.1
+# Para importar los servicios en los tests (misma versión que requirements.txt).
+# psycopg2 se necesita porque crear el engine de pgvector carga el driver,
+# aunque los tests nunca conectan a Postgres.
+sqlalchemy==2.0.36
+pgvector==0.3.6
+psycopg2-binary==2.9.10

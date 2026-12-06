@@ -286,7 +286,9 @@ Cubren el troceado de documentos del RAG (`chunking.py`), el algoritmo de
 repetición espaciada (`spaced_repetition.py`), las bandas de puntuación y
 el cliente de Claude (con un cliente falso, sin llamadas reales a la API:
 errores de red, respuestas cortadas por `max_tokens`, llamada a la
-herramienta ausente).
+herramienta ausente) y el servicio de Writing (enunciados, recuento de
+palabras, corrección con banda y qué se guarda en la base de datos, con la
+IA y el RAG simulados).
 
 GitHub Actions ejecuta en cada push y pull request el lint y los tests
 del backend, el lint, el type-check y el build del frontend, y un escaneo
