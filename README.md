@@ -189,6 +189,17 @@ desarrollo). Para ingerir `/context` con el backend en Docker, ejecuta el
 script de ingesta en tu entorno local (apuntando a `localhost:5433`). Es
 el mismo comando que en desarrollo local.
 
+El backend corre en el contenedor con un usuario sin privilegios (UID 1000)
+y tiene healthcheck sobre `/api/health`: `docker compose ps` lo muestra como
+`healthy` cuando la API responde. En Linux, si tu usuario no tiene UID 1000,
+da permiso de escritura a `backend/app/data/` para que pueda crear la base
+SQLite. El CI construye la imagen y levanta este compose en cada pull request.
+
+> **Credenciales solo para desarrollo.** El usuario y la contraseña de
+> Postgres de `docker-compose.yml` (`ise2`/`ise2`) son públicos y valen solo
+> para uso local. El puerto 5433 queda abierto en tu máquina: no expongas
+> este compose a una red ajena ni lo uses así en un servidor.
+
 ## Bases de datos
 
 - **SQLite** (`backend/app/data/app.db`): progreso, historial de sesiones
