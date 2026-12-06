@@ -81,3 +81,37 @@ jobs:
       - name: Scan git history
         # --redact: si encuentra algo, no lo imprime en el log (que es público).
         run: ./gitleaks git --redact --no-banner --log-opts="--all" -v .
+
+  # Construye la imagen del backend y levanta el compose completo (Postgres +
+  # backend) para comprobar que la API arranca de verdad: el job backend solo
+  # instala requirements-ci.txt, así que no detecta fallos de dependencias de
+  # producción (fastapi, sqlalchemy, uvicorn...). Solo build, sin push.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker compose build backend
+      - name: Image size
+        run: docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep backend
+      - name: Start stack and wait until healthy
+        run: |
+          # Clave falsa: el arranque no llama a la API de Anthropic.
+          echo "ANTHROPIC_API_KEY=ci-dummy-key" > backend/.env
+          # El runner no usa UID 1000: se abre la carpeta montada para que el
+          # usuario sin privilegios del contenedor pueda crear la base SQLite.
+          chmod a+rwx backend/app/data
+          docker compose up -d --wait --wait-timeout 180
+      - name: Check health endpoint and container user
+        run: |
+          curl -fsS http://localhost:8000/api/health
+          echo
+          test "$(docker compose exec -T backend id -u)" != "0"
+          docker compose ps
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

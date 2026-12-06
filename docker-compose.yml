@@ -33,6 +33,14 @@ services:
       vector_db:
         condition: service_healthy
     restart: unless-stopped
+    # Comprueba /api/health; la misma orden que el HEALTHCHECK del Dockerfile,
+    # explícita aquí para verla junto al resto de la configuración del servicio.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
 
 volumes:
   vector_db_data:
