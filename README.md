@@ -278,7 +278,23 @@ errores de red, respuestas cortadas por `max_tokens`, llamada a la
 herramienta ausente).
 
 GitHub Actions ejecuta en cada push y pull request el lint y los tests
-del backend, y el lint, el type-check y el build del frontend.
+del backend, el lint, el type-check y el build del frontend, y un escaneo
+de secretos con [gitleaks](https://github.com/gitleaks/gitleaks) sobre toda
+la historia del repositorio.
+
+### Pre-commit
+
+Para pasar las mismas comprobaciones en local antes de cada commit (ruff,
+gitleaks y comprobaciones básicas de ficheros), desde la raíz del repo:
+
+```bash
+pip install pre-commit
+pre-commit install            # se ejecuta solo en cada git commit
+pre-commit run --all-files    # o a mano, sobre todo el repo
+```
+
+El hook de gitleaks se compila con Go; pre-commit lo descarga solo la
+primera vez si no lo tienes instalado.
 
 ## Limitaciones y próximos pasos
 
