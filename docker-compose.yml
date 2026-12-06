@@ -25,7 +25,7 @@ services:
     environment:
       # Inside the Docker network, reach Postgres via the service name on its
       # normal port — the 5433 host mapping only matters for local (non-Docker) dev.
-      VECTOR_DB_URL: postgresql://ise2:ise2@vector_db:5432/ise2_vectors
+      VECTOR_DB_URL: postgresql+psycopg2://ise2:ise2@vector_db:5432/ise2_vectors
     volumes:
       - ./backend/app/data:/srv/app/data
       - ./context:/context
