@@ -84,9 +84,6 @@ por bueno con el CI en rojo.
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
 - Cobertura ~53 %: los servicios de Writing, Reading, RAG y Speaking tienen
   tests; los routers no (`fastapi` no está en `requirements-ci.txt`).
-- Speaking: una corrección malformada de la IA deja una sesión guardada y da
-  500; un turno malformado da 500 en vez de 502; `conversation` sin `topic`
-  da `KeyError` (tests `xfail` en `tests/test_speaking_service.py`).
 - Speaking: una sesión sin partes o con todas las transcripciones vacías se
   corrige y se guarda igualmente.
 - RAG: si fallan el embedding o pgvector, `retrieve` devuelve `[]` sin dejar
