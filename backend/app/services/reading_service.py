@@ -179,7 +179,9 @@ def _grade_matching(label: str, exercise: MatchingExerciseInternal, answers: dic
     items, correct_count = [], 0
     for item in exercise.items:
         expected = exercise.correct.get(item.id)
-        is_correct = answers.get(item.id) == expected
+        # Sin solución en la clave no hay acierto posible: sin esta comprobación,
+        # un ítem sin responder daría None == None y sumaría un punto.
+        is_correct = expected is not None and answers.get(item.id) == expected
         correct_count += is_correct
         items.append(ItemFeedback(id=item.id, correct=is_correct, expected=option_text.get(expected, expected)))
     return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.items), items=items)
@@ -189,9 +191,10 @@ def _grade_true_false(label: str, exercise: TrueFalseExerciseInternal, answers: 
     items, correct_count = [], 0
     for statement in exercise.statements:
         expected = exercise.correct.get(statement.id)
-        is_correct = answers.get(statement.id) == expected
+        is_correct = expected is not None and answers.get(statement.id) == expected
         correct_count += is_correct
-        items.append(ItemFeedback(id=statement.id, correct=is_correct, expected="True" if expected else "False"))
+        shown = None if expected is None else str(expected)
+        items.append(ItemFeedback(id=statement.id, correct=is_correct, expected=shown))
     return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.statements), items=items)
 
 
