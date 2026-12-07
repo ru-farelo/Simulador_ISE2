@@ -288,7 +288,9 @@ el cliente de Claude (con un cliente falso, sin llamadas reales a la API:
 errores de red, respuestas cortadas por `max_tokens`, llamada a la
 herramienta ausente) y el servicio de Writing (enunciados, recuento de
 palabras, corrección con banda y qué se guarda en la base de datos, con la
-IA y el RAG simulados).
+IA y el RAG simulados) y el de Reading (puntuación local de los ejercicios
+cerrados, corrección de los huecos por la IA, que el examen público no
+lleve las soluciones y qué se guarda).
 
 GitHub Actions ejecuta en cada push y pull request el lint y los tests
 del backend, el lint, el type-check y el build del frontend, y un escaneo
