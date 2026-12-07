@@ -82,11 +82,16 @@ por bueno con el CI en rojo.
 
 - `ruff format` reformatearía unos 20 ficheros del backend. Se hará en una PR
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
-- Cobertura baja (~44 %): Writing, Reading y RAG tienen tests; Speaking
-  todavía no.
+- Cobertura ~53 %: los servicios de Writing, Reading, RAG y Speaking tienen
+  tests; los routers no (`fastapi` no está en `requirements-ci.txt`).
+- Speaking: una corrección malformada de la IA deja una sesión guardada y da
+  500; un turno malformado da 500 en vez de 502; `conversation` sin `topic`
+  da `KeyError` (tests `xfail` en `tests/test_speaking_service.py`).
+- Speaking: una sesión sin partes o con todas las transcripciones vacías se
+  corrige y se guarda igualmente.
 - RAG: si fallan el embedding o pgvector, `retrieve` devuelve `[]` sin dejar
   log; la corrección sigue sin contexto y nadie se entera.
-- Writing: una puntuación de la IA fuera de 0-100 se guarda tal cual (test
-  `test_correct_submission_out_of_range_score_is_stored_as_is`).
+- Writing y Speaking: una puntuación de la IA fuera de 0-100 se guarda tal cual
+  (tests `test_correct_*_out_of_range_score_is_stored_as_is`).
 - Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
   `backend` y `frontend`.
