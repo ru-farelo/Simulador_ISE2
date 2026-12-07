@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import __version__
 from app.core.config import get_settings
 from app.core.db import init_db
 from app.core.vector_db import init_vector_db
@@ -26,7 +27,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Trinity ISE II Coach API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Trinity ISE II Coach API", version=__version__, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

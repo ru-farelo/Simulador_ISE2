@@ -1,0 +1,116 @@
+name: Release
+
+# Al subir una etiqueta vX.Y.Z: comprueba versión y CHANGELOG, pasa el CI entero,
+# publica la imagen del backend en GHCR y crea la release de GitHub.
+# En una PR que toca este fichero solo construye la imagen, sin publicar nada.
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    paths: [".github/workflows/release.yml"]
+
+# Permisos mínimos por defecto; cada job pide solo lo que necesita.
+permissions:
+  contents: read
+
+# Nunca dos publicaciones de la misma etiqueta a la vez, y nunca se cancela una a medias.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/ru-farelo/simulador_ise2-backend
+
+jobs:
+  check-version:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag, versions and CHANGELOG agree; commit is on main
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          py=$(python3 -c "import tomllib; print(tomllib.load(open('backend/pyproject.toml', 'rb'))['project']['version'])")
+          app=$(python3 -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('backend/app/__init__.py').read())[1])")
+          front=$(python3 -c "import json; print(json.load(open('frontend/package.json'))['version'])")
+          echo "tag=$version pyproject=$py app=$app frontend=$front"
+          test "$version" = "$py" && test "$version" = "$app" && test "$version" = "$front"
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "Falta la sección [$version] en CHANGELOG.md"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "La etiqueta no apunta a un commit de main"; exit 1; }
+
+  ci:
+    needs: check-version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: [check-version, ci]
+    # En PR, check-version y ci se saltan: se construye igualmente para probar el job.
+    # Con etiqueta, solo si los dos han pasado.
+    if: >-
+      always() &&
+      (github.event_name == 'pull_request' ||
+       (needs.check-version.result == 'success' && needs.ci.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          # v0.1.0 -> 0.1.0, 0.1 y latest (latest=auto lo añade en etiquetas semver).
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=pr
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./backend
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  github-release:
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract release notes from CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Copia lo que hay bajo "## [X.Y.Z]" hasta la siguiente sección, sin los
+          # enlaces de referencia del pie ("[0.1.0]: https://...").
+          awk -v h="## [$version]" '
+            index($0, "## [") == 1 { p = (index($0, h) == 1); next }
+            p && !/^\[[^]]+\]: /
+          ' CHANGELOG.md > notes.md
+          test -s notes.md
+          cat notes.md
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
