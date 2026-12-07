@@ -220,7 +220,6 @@ def test_grade_matching_expected_shows_option_text_not_id():
     assert [i.correct for i in result.items] == [False, False]
 
 
-@pytest.mark.xfail(strict=True, reason="Bug: ítem sin solución y sin respuesta cuenta como acierto (None == None)")
 def test_grade_matching_item_missing_from_answer_key_is_not_free_point():
     data = exam_tasks()["task1"]["exercise_a"]
     data["correct"] = {"1": "A"}  # la IA olvidó la solución del párrafo 2
@@ -241,6 +240,18 @@ def test_grade_true_false_marks_each_statement():
 
     assert result.correct_count == 1
     assert [(i.correct, i.expected) for i in result.items] == [(True, "True"), (False, "False")]
+
+
+def test_grade_true_false_statement_missing_from_answer_key_is_not_free_point():
+    data = exam_tasks()["task1"]["exercise_c"]
+    data["correct"] = {"s1": True}  # la IA olvidó la solución de s2
+    exercise = TrueFalseExerciseInternal(**data)
+
+    result = reading_service._grade_true_false("T1 C", exercise, {"s1": True})
+
+    assert result.correct_count == 1
+    # Antes se mostraba "False" como solución de s2 aunque no la hubiera.
+    assert result.items[1].expected is None
 
 
 # --- _grade_multi_select --------------------------------------------------------
