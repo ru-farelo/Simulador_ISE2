@@ -1,5 +1,6 @@
 import random
 
+from pydantic import ValidationError
 from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,7 @@ from app.models.speaking import (
     SpeakingTurnRequest,
     SpeakingTurnResponse,
 )
-from app.services.anthropic_client import structured_completion
+from app.services.anthropic_client import AIServiceError, structured_completion
 from app.services.grading_common import band_from_score
 from app.services.rag_service import format_context_block, log_retrieval, retrieve
 
@@ -116,7 +117,11 @@ def get_examiner_turn(db: Session, task_name: SpeakingTaskName, request: Speakin
     history, context = request.history, request.context
     system_prompt = TASK_INSTRUCTIONS[task_name]
     if task_name == "conversation":
-        system_prompt = system_prompt.format(**context)
+        topic = context.get("topic")
+        if not topic:
+            # Error del cliente (no de la IA): el router lo traduce a 422.
+            raise ValueError("The conversation task needs a 'topic' in context.")
+        system_prompt = system_prompt.format(topic=topic)
 
     candidate_turns = sum(1 for t in history if t.role == "candidate")
     followup_answers = candidate_turns - 1 if task_name == "topic" and candidate_turns > 0 else candidate_turns
@@ -152,7 +157,10 @@ def get_examiner_turn(db: Session, task_name: SpeakingTaskName, request: Speakin
         input_schema=TURN_TOOL_SCHEMA,
         max_tokens=400,
     )
-    response = SpeakingTurnResponse(**result)
+    try:
+        response = SpeakingTurnResponse(**result)
+    except (TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió un turno con formato inválido: {exc}") from exc
 
     full_history = [*history, ConversationTurn(role="examiner", text=response.examiner_text)]
     _persist_transcript(db, request.conversation_id, task_name, full_history)
@@ -260,14 +268,27 @@ def correct_session(db: Session, request: SpeakingCorrectionRequest) -> Speaking
         max_tokens=2500,
     )
 
-    band = band_from_score(result["score"])
+    # Se valida la respuesta ANTES de guardar nada: si la IA devuelve algo fuera
+    # del esquema, no debe quedar una sesión registrada en el historial.
+    try:
+        score = result["score"]
+        band = band_from_score(score)
+        summary = result["summary"]
+        comments = {
+            key: result[key]
+            for key in ("structure_comment", "grammar_comment", "fluency_comment", "interaction_comment")
+        }
+        errors = [ErrorItem(**e) for e in result["errors"]]
+    except (KeyError, TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió una corrección con formato inválido: {exc}") from exc
+
     session_row = PracticeSession(
         skill="speaking",
         sub_type=",".join(p.task_name for p in request.parts),
         duration_seconds=request.duration_seconds,
-        score=result["score"],
+        score=score,
         band=band,
-        summary=result["summary"],
+        summary=summary,
         errors=result["errors"],
         raw_response=result,
     )
@@ -286,13 +307,10 @@ def correct_session(db: Session, request: SpeakingCorrectionRequest) -> Speaking
 
     return SpeakingCorrectionResult(
         session_id=session_row.id,
-        score=result["score"],
+        score=score,
         band=band,
-        summary=result["summary"],
-        structure_comment=result["structure_comment"],
-        grammar_comment=result["grammar_comment"],
-        fluency_comment=result["fluency_comment"],
-        interaction_comment=result["interaction_comment"],
-        errors=[ErrorItem(**e) for e in result["errors"]],
+        summary=summary,
+        **comments,
+        errors=errors,
         created_at=session_row.created_at,
     )
