@@ -316,6 +316,39 @@ pre-commit run --all-files    # o a mano, sobre todo el repo
 El hook de gitleaks se compila con Go; pre-commit lo descarga solo la
 primera vez si no lo tienes instalado.
 
+## Releases
+
+Versionado [semántico](https://semver.org/lang/es/) (`MAYOR.MENOR.PARCHE`):
+el parche sube con arreglos, el menor con funciones compatibles y el mayor
+con cambios que rompen algo. Mientras la versión empiece por `0.`, el
+proyecto está en desarrollo inicial. Los cambios de cada versión están en
+[`CHANGELOG.md`](CHANGELOG.md).
+
+La imagen del backend se publica en GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/ru-farelo/simulador_ise2-backend:0.1.0
+```
+
+Para publicar una versión nueva:
+
+1. En una PR, sube la versión en `backend/pyproject.toml`,
+   `backend/app/__init__.py` y `frontend/package.json` (un test falla si no
+   coinciden), y mueve lo de `[Unreleased]` del CHANGELOG a una sección
+   `[X.Y.Z]` con fecha.
+2. Fusiona la PR y etiqueta el commit de `main`:
+
+   ```bash
+   git switch main && git pull --ff-only
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+3. El workflow `Release` comprueba que la etiqueta, las tres versiones y el
+   CHANGELOG coinciden y que el commit está en `main`, pasa el CI completo,
+   publica la imagen (`X.Y.Z`, `X.Y` y `latest`) y crea la release con la
+   sección del CHANGELOG.
+
 ## Limitaciones y próximos pasos
 
 - El clasificador de errores basado en ERRANT (FCE / W&I+LOCNESS) todavía
