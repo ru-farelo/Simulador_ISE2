@@ -84,8 +84,7 @@ por bueno con el CI en rojo.
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
 - Cobertura baja (~25 %): Writing tiene tests; los servicios de Reading,
   Speaking y RAG todavía no.
-- Writing: dos bugs conocidos, marcados `xfail` en `tests/test_writing_service.py`
-  (sesión guardada antes de validar la respuesta de la IA; género inválido da
-  500 en vez de 502).
+- Writing: una puntuación de la IA fuera de 0-100 se guarda tal cual (test
+  `test_correct_submission_out_of_range_score_is_stored_as_is`).
 - Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
   `backend` y `frontend`.
