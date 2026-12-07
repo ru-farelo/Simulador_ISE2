@@ -6,7 +6,6 @@ memoria para comprobar qué queda registrado.
 """
 
 import pytest
-from pydantic import ValidationError
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -132,12 +131,8 @@ def test_generate_prompt_builds_prompt_from_tool_result(monkeypatch):
     assert fake.calls[0]["tool_name"] == "submit_prompt"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValidationError,
-    reason="Bug conocido: un género fuera de la lista no se convierte en AIServiceError (el router da 500, no 502).",
-)
 def test_generate_prompt_with_invalid_genre_raises_ai_service_error(monkeypatch):
+    # El router convierte AIServiceError en 502 ("la IA falló") en vez de un 500 genérico.
     fake = FakeAI(result={"genre": "poem", "title": "Rain", "instructions": "Write a poem."})
     monkeypatch.setattr(writing_service, "structured_completion", fake)
 
@@ -247,21 +242,27 @@ def test_correct_submission_ai_failure_propagates_and_saves_nothing(monkeypatch,
     assert saved_sessions(db) == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Bug conocido: la sesión se guarda antes de validar la respuesta de la IA.",
+@pytest.mark.parametrize(
+    "bad_result",
+    [
+        # Error sin "explanation".
+        correction(errors=[{"category": "Grammar", "excerpt": "x", "correction": "y"}]),
+        # Falta "score".
+        {k: v for k, v in correction().items() if k != "score"},
+        # model_sentence sin "rewritten".
+        correction(model_sentence={"original": "a", "explanation": "b"}),
+    ],
+    ids=["error-without-explanation", "missing-score", "model-sentence-without-rewritten"],
 )
-def test_correct_submission_malformed_error_item_saves_nothing(monkeypatch, db, no_rag, submission):
-    bad_error = {"category": "Grammar", "excerpt": "x", "correction": "y"}  # falta "explanation"
-    monkeypatch.setattr(writing_service, "structured_completion", FakeAI(result=correction(errors=[bad_error])))
+def test_correct_submission_malformed_ai_result_raises_and_saves_nothing(
+    monkeypatch, db, no_rag, submission, bad_result
+):
+    monkeypatch.setattr(writing_service, "structured_completion", FakeAI(result=bad_result))
 
-    # Hoy lanza ValidationError; al arreglarlo debería ser AIServiceError (y
-    # entonces hay que cambiar Exception por AIServiceError y quitar el xfail).
-    with pytest.raises(Exception):  # noqa: B017
+    with pytest.raises(AIServiceError, match="formato inválido"):
         writing_service.correct_submission(db, submission)
 
-    assert saved_sessions(db) == []  # hoy falla: la sesión ya quedó guardada
+    assert saved_sessions(db) == []
 
 
 def test_correct_submission_out_of_range_score_is_stored_as_is(monkeypatch, db, no_rag, submission):
