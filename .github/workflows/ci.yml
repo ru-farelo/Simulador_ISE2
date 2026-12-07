@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Permite que release.yml lo llame antes de publicar: no se publica nada con el CI en rojo.
+  workflow_call:
 
 # Permisos mínimos: el CI solo necesita leer el código.
 permissions:
