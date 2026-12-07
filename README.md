@@ -293,7 +293,9 @@ cerrados, corrección de los huecos por la IA, que el examen público no
 lleve las soluciones y qué se guarda) y el RAG (búsqueda por distancia
 coseno, que siga funcionando sin contexto si fallan el modelo o pgvector,
 el bloque de contexto del prompt y el registro de búsquedas), sin pgvector
-ni modelo de embeddings reales.
+ni modelo de embeddings reales, y el de Speaking (cuándo cierra el
+examinador cada tarea, la transcripción guardada turno a turno y su enlace
+con la nota final).
 
 GitHub Actions ejecuta en cada push y pull request el lint y los tests
 del backend, el lint, el type-check y el build del frontend, y un escaneo
