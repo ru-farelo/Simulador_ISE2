@@ -255,15 +255,27 @@ def test_examiner_turn_malformed_ai_result_raises_ai_service_error(monkeypatch, 
     assert stored_turns(db) == []
 
 
-@pytest.mark.xfail(strict=True, reason="Bug: conversation sin 'topic' en context -> KeyError (500)")
-def test_examiner_turn_conversation_without_topic_raises_value_error(monkeypatch, db):
+@pytest.mark.parametrize("context", [{}, {"topic": ""}, {"notes": "x"}], ids=["empty", "blank-topic", "no-topic"])
+def test_examiner_turn_conversation_without_topic_raises_value_error(monkeypatch, db, context):
+    # El router traduce ValueError a 422: es un error del cliente, no de la IA.
     fake = FakeAI(result=examiner_reply())
     monkeypatch.setattr(speaking_service, "structured_completion", fake)
 
     with pytest.raises(ValueError, match="topic"):
-        speaking_service.get_examiner_turn(db, "conversation", turn_request())
+        speaking_service.get_examiner_turn(db, "conversation", turn_request(context=context))
 
     assert fake.calls == []
+    assert stored_turns(db) == []
+
+
+def test_examiner_turn_conversation_topic_with_braces_is_inserted_verbatim(monkeypatch, db):
+    # Antes se hacía .format(**context); ahora solo se inserta el tema.
+    fake = FakeAI(result=examiner_reply())
+    monkeypatch.setattr(speaking_service, "structured_completion", fake)
+
+    speaking_service.get_examiner_turn(db, "conversation", turn_request(context={"topic": "{weird} topic"}))
+
+    assert "on the topic of '{weird} topic'" in fake.calls[0]["system"]
 
 
 # --- correct_session ------------------------------------------------------------
