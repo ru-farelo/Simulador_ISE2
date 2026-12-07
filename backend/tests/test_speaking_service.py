@@ -245,11 +245,11 @@ def test_examiner_turn_ai_failure_propagates_and_persists_nothing(monkeypatch, d
     assert stored_turns(db) == []
 
 
-@pytest.mark.xfail(strict=True, reason="Bug: respuesta malformada -> ValidationError (500), no AIServiceError (502)")
 def test_examiner_turn_malformed_ai_result_raises_ai_service_error(monkeypatch, db):
+    # Falta task_complete. El router convierte AIServiceError en 502.
     monkeypatch.setattr(speaking_service, "structured_completion", FakeAI(result={"examiner_text": "Hi"}))
 
-    with pytest.raises(AIServiceError):
+    with pytest.raises(AIServiceError, match="formato inválido"):
         speaking_service.get_examiner_turn(db, "topic", turn_request())
 
     assert stored_turns(db) == []
@@ -355,24 +355,27 @@ def test_correct_session_ai_failure_saves_nothing_and_links_nothing(monkeypatch,
     assert {r.session_id for r in stored_turns(db)} == {None}
 
 
-@pytest.mark.xfail(strict=True, reason="Bug: corrección malformada -> KeyError/ValidationError y sesión fantasma")
 @pytest.mark.parametrize(
     "bad_result",
     [
         # Falta "score".
         {k: v for k, v in correction().items() if k != "score"},
-        # Error sin "explanation": hoy la sesión YA está guardada cuando falla.
+        # Falta un comentario.
+        {k: v for k, v in correction().items() if k != "fluency_comment"},
+        # Error sin "explanation": antes la sesión ya estaba guardada cuando fallaba.
         correction(errors=[{"category": "Grammar", "excerpt": "x", "correction": "y"}]),
     ],
-    ids=["missing-score", "error-without-explanation"],
+    ids=["missing-score", "missing-comment", "error-without-explanation"],
 )
 def test_correct_session_malformed_ai_result_raises_and_saves_nothing(monkeypatch, db, no_rag, bad_result):
     monkeypatch.setattr(speaking_service, "structured_completion", FakeAI(result=bad_result))
+    speaking_service._persist_transcript(db, "conv-topic", "topic", history(1, candidate_first=True))
 
     with pytest.raises(AIServiceError, match="formato inválido"):
         speaking_service.correct_session(db, correction_request())
 
     assert saved_sessions(db) == []
+    assert {r.session_id for r in stored_turns(db)} == {None}
 
 
 def test_correct_session_empty_session_is_still_graded_and_saved(monkeypatch, db, no_rag):
