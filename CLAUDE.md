@@ -84,9 +84,6 @@ por bueno con el CI en rojo.
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
 - Cobertura baja (~43 %): Writing y Reading tienen tests; los servicios de
   Speaking y RAG todavía no.
-- Reading: respuestas malformadas de la IA dan 500 o 404 en vez de 502, y un
-  ítem sin solución ni respuesta cuenta como acierto (tests `xfail` en
-  `tests/test_reading_service.py`).
 - Writing: una puntuación de la IA fuera de 0-100 se guarda tal cual (test
   `test_correct_submission_out_of_range_score_is_stored_as_is`).
 - Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
