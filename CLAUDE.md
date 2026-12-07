@@ -82,8 +82,10 @@ por bueno con el CI en rojo.
 
 - `ruff format` reformatearía unos 20 ficheros del backend. Se hará en una PR
   aparte, solo de formato, y entonces se añade `ruff format --check` al CI.
-- Cobertura baja (~43 %): Writing y Reading tienen tests; los servicios de
-  Speaking y RAG todavía no.
+- Cobertura baja (~44 %): Writing, Reading y RAG tienen tests; Speaking
+  todavía no.
+- RAG: si fallan el embedding o pgvector, `retrieve` devuelve `[]` sin dejar
+  log; la corrección sigue sin contexto y nadie se entera.
 - Writing: una puntuación de la IA fuera de 0-100 se guarda tal cual (test
   `test_correct_submission_out_of_range_score_is_stored_as_is`).
 - Activar *branch protection* en `main` (Settings → Branches) exigiendo los jobs
