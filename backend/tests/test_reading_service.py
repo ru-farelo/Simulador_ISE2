@@ -10,7 +10,6 @@ El examen de prueba es pequeño a propósito: 6 ítems por tarea, 18 en total.
 import copy
 
 import pytest
-from pydantic import ValidationError
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -299,25 +298,16 @@ def test_generate_exam_public_version_hides_answers(monkeypatch, db):
     assert '"accepted_answers"' not in public_json
 
 
-def test_generate_exam_malformed_result_saves_nothing(monkeypatch, db):
+def test_generate_exam_malformed_result_raises_ai_service_error_and_saves_nothing(monkeypatch, db):
+    # El router convierte AIServiceError en 502 ("la IA falló") en vez de un 500 genérico.
     bad = exam_tasks()
     del bad["task3"]
     monkeypatch.setattr(reading_service, "structured_completion", FakeAI(result=bad))
 
-    with pytest.raises((ValidationError, AIServiceError)):
+    with pytest.raises(AIServiceError, match="formato inválido"):
         reading_service.generate_exam(db)
 
     assert db.execute(select(db_models.GeneratedReadingExam)).scalars().all() == []
-
-
-@pytest.mark.xfail(strict=True, reason="Bug: examen malformado -> ValidationError (500), no AIServiceError (502)")
-def test_generate_exam_malformed_result_raises_ai_service_error(monkeypatch, db):
-    bad = exam_tasks()
-    del bad["task3"]
-    monkeypatch.setattr(reading_service, "structured_completion", FakeAI(result=bad))
-
-    with pytest.raises(AIServiceError):
-        reading_service.generate_exam(db)
 
 
 # --- grade_submission -----------------------------------------------------------
@@ -451,33 +441,29 @@ def _without(result, key):
     return {k: v for k, v in result.items() if k != key}
 
 
-MALFORMED_GRADINGS = [
-    _without(gapfill_grading(), "item_feedback"),
-    gapfill_grading(item_feedback=[{"unique_id": "task1.b:b1", "comment": "no verdict"}]),
-    gapfill_grading(errors=[{"category": "Grammar", "excerpt": "x", "correction": "y"}]),
-]
-MALFORMED_IDS = ["missing-item-feedback", "feedback-without-is-correct", "error-without-explanation"]
-
-
-@pytest.mark.parametrize("bad_result", MALFORMED_GRADINGS, ids=MALFORMED_IDS)
-def test_grade_submission_malformed_ai_result_saves_nothing(monkeypatch, db, stored_exam, no_rag, bad_result):
+@pytest.mark.parametrize(
+    "bad_result",
+    [
+        _without(gapfill_grading(), "item_feedback"),
+        _without(gapfill_grading(), "overall_comment"),
+        gapfill_grading(item_feedback=[{"unique_id": "task1.b:b1", "comment": "no verdict"}]),
+        gapfill_grading(errors=[{"category": "Grammar", "excerpt": "x", "correction": "y"}]),
+    ],
+    ids=[
+        "missing-item-feedback",
+        "missing-overall-comment",
+        "feedback-without-is-correct",
+        "error-without-explanation",
+    ],
+)
+def test_grade_submission_malformed_ai_result_raises_ai_service_error_and_saves_nothing(
+    monkeypatch, db, stored_exam, no_rag, bad_result
+):
+    # Debe ser AIServiceError (502). Una ValidationError suelta hereda de
+    # ValueError y el router la convertiría en 404 "examen no encontrado".
     monkeypatch.setattr(reading_service, "structured_completion", FakeAI(result=copy.deepcopy(bad_result)))
 
-    with pytest.raises((KeyError, ValidationError, AIServiceError)):
+    with pytest.raises(AIServiceError, match="formato inválido"):
         reading_service.grade_submission(db, perfect_submission())
 
     assert saved_sessions(db) == []
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug: sale KeyError/ValidationError; ValidationError hereda de ValueError y el router da 404, no 502",
-)
-@pytest.mark.parametrize("bad_result", MALFORMED_GRADINGS, ids=MALFORMED_IDS)
-def test_grade_submission_malformed_ai_result_raises_ai_service_error(
-    monkeypatch, db, stored_exam, no_rag, bad_result
-):
-    monkeypatch.setattr(reading_service, "structured_completion", FakeAI(result=copy.deepcopy(bad_result)))
-
-    with pytest.raises(AIServiceError):
-        reading_service.grade_submission(db, perfect_submission())
