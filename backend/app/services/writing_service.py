@@ -1,12 +1,13 @@
 import uuid
 
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.data.writing_prompts import FIXED_PROMPTS
 from app.models.db_models import PracticeSession
 from app.models.schemas import ErrorItem
 from app.models.writing import ModelSentence, WritingCorrectionResult, WritingPrompt, WritingSubmission
-from app.services.anthropic_client import structured_completion
+from app.services.anthropic_client import AIServiceError, structured_completion
 from app.services.grading_common import band_from_score
 from app.services.rag_service import format_context_block, log_retrieval, retrieve
 
@@ -116,13 +117,16 @@ def generate_prompt() -> WritingPrompt:
         input_schema=GENERATE_TOOL_SCHEMA,
         max_tokens=500,
     )
-    return WritingPrompt(
-        id=f"generated-{uuid.uuid4().hex[:8]}",
-        source="generated",
-        genre=result["genre"],
-        title=result["title"],
-        instructions=result["instructions"],
-    )
+    try:
+        return WritingPrompt(
+            id=f"generated-{uuid.uuid4().hex[:8]}",
+            source="generated",
+            genre=result["genre"],
+            title=result["title"],
+            instructions=result["instructions"],
+        )
+    except (KeyError, TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió un enunciado con formato inválido: {exc}") from exc
 
 
 def _word_count(text: str) -> int:
@@ -157,7 +161,16 @@ def correct_submission(db: Session, submission: WritingSubmission) -> WritingCor
         max_tokens=2500,
     )
 
-    band = band_from_score(result["score"])
+    # Se valida la respuesta ANTES de guardar nada: si la IA devuelve algo fuera
+    # del esquema, no debe quedar una sesión registrada en el historial.
+    try:
+        band = band_from_score(result["score"])
+        summary = result["summary"]
+        strengths = list(result["strengths"])
+        errors = [ErrorItem(**e) for e in result["errors"]]
+        model_sentence = ModelSentence(**result["model_sentence"])
+    except (KeyError, TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió una corrección con formato inválido: {exc}") from exc
 
     session_row = PracticeSession(
         skill="writing",
@@ -165,7 +178,7 @@ def correct_submission(db: Session, submission: WritingSubmission) -> WritingCor
         duration_seconds=submission.duration_seconds,
         score=result["score"],
         band=band,
-        summary=result["summary"],
+        summary=summary,
         errors=result["errors"],
         raw_response=result,
     )
@@ -177,9 +190,9 @@ def correct_submission(db: Session, submission: WritingSubmission) -> WritingCor
         session_id=session_row.id,
         word_count=word_count,
         band=band,
-        summary=result["summary"],
-        strengths=result["strengths"],
-        errors=[ErrorItem(**e) for e in result["errors"]],
-        model_sentence=ModelSentence(**result["model_sentence"]),
+        summary=summary,
+        strengths=strengths,
+        errors=errors,
+        model_sentence=model_sentence,
         created_at=session_row.created_at,
     )
