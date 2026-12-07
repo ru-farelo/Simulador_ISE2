@@ -1,5 +1,6 @@
 import uuid
 
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.models.db_models import GeneratedReadingExam, PracticeSession
@@ -160,7 +161,10 @@ def generate_exam(db: Session) -> ReadingExamPublic:
 
     exam_id = f"generated-{uuid.uuid4().hex[:8]}"
     payload = {"id": exam_id, "source": "generated", **result}
-    exam = ReadingExamInternal(**payload)  # validates shape before persisting
+    try:
+        exam = ReadingExamInternal(**payload)  # validates shape before persisting
+    except (TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió un examen con formato inválido: {exc}") from exc
 
     db.add(GeneratedReadingExam(id=exam_id, payload=payload))
     db.commit()
@@ -175,7 +179,9 @@ def _grade_matching(label: str, exercise: MatchingExerciseInternal, answers: dic
     items, correct_count = [], 0
     for item in exercise.items:
         expected = exercise.correct.get(item.id)
-        is_correct = answers.get(item.id) == expected
+        # Sin solución en la clave no hay acierto posible: sin esta comprobación,
+        # un ítem sin responder daría None == None y sumaría un punto.
+        is_correct = expected is not None and answers.get(item.id) == expected
         correct_count += is_correct
         items.append(ItemFeedback(id=item.id, correct=is_correct, expected=option_text.get(expected, expected)))
     return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.items), items=items)
@@ -185,9 +191,10 @@ def _grade_true_false(label: str, exercise: TrueFalseExerciseInternal, answers: 
     items, correct_count = [], 0
     for statement in exercise.statements:
         expected = exercise.correct.get(statement.id)
-        is_correct = answers.get(statement.id) == expected
+        is_correct = expected is not None and answers.get(statement.id) == expected
         correct_count += is_correct
-        items.append(ItemFeedback(id=statement.id, correct=is_correct, expected="True" if expected else "False"))
+        shown = None if expected is None else str(expected)
+        items.append(ItemFeedback(id=statement.id, correct=is_correct, expected=shown))
     return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.statements), items=items)
 
 
@@ -322,27 +329,36 @@ def grade_submission(db: Session, submission: ReadingExamSubmission) -> ReadingE
     if context_block:
         gapfill_prompt = f"{gapfill_prompt}\n\n{context_block}"
 
-    try:
-        ai_result = structured_completion(
-            system=GRADE_GAPFILL_SYSTEM_PROMPT,
-            user_content=gapfill_prompt,
-            tool_name="submit_gapfill_grading",
-            tool_description="Submit the grading for all free-text gap-fill answers in this Reading exam.",
-            input_schema=GRADE_GAPFILL_TOOL_SCHEMA,
-            max_tokens=3000,
-        )
-    except AIServiceError:
-        raise
+    ai_result = structured_completion(
+        system=GRADE_GAPFILL_SYSTEM_PROMPT,
+        user_content=gapfill_prompt,
+        tool_name="submit_gapfill_grading",
+        tool_description="Submit the grading for all free-text gap-fill answers in this Reading exam.",
+        input_schema=GRADE_GAPFILL_TOOL_SCHEMA,
+        max_tokens=3000,
+    )
 
-    feedback_by_id = {f["unique_id"]: f for f in ai_result["item_feedback"]}
+    # Se valida la respuesta ANTES de usarla: si la IA devuelve algo fuera del
+    # esquema, se lanza AIServiceError (502) y no queda ninguna sesión guardada.
+    # Ojo: ValidationError hereda de ValueError, que el router traduce a 404.
+    try:
+        feedback_by_id = {
+            f["unique_id"]: ItemFeedback(id=f["unique_id"], correct=f["is_correct"], comment=f["comment"])
+            for f in ai_result["item_feedback"]
+        }
+        errors = [ErrorItem(**e) for e in ai_result["errors"]]
+        summary = ai_result["overall_comment"]
+    except (KeyError, TypeError, ValidationError) as exc:
+        raise AIServiceError(f"La IA devolvió una corrección con formato inválido: {exc}") from exc
 
     def _gapfill_exercise_result(label: str, prefix: str, exercise) -> ExerciseResult:
         items, correct_count = [], 0
         for item in exercise.items:
-            uid = f"{prefix}:{item.id}"
-            fb = feedback_by_id.get(uid, {"is_correct": False, "comment": "Not graded."})
-            correct_count += fb["is_correct"]
-            items.append(ItemFeedback(id=item.id, correct=fb["is_correct"], comment=fb["comment"]))
+            fb = feedback_by_id.get(f"{prefix}:{item.id}")
+            is_correct = fb.correct if fb else False
+            comment = fb.comment if fb else "Not graded."
+            correct_count += is_correct
+            items.append(ItemFeedback(id=item.id, correct=is_correct, comment=comment))
         return ExerciseResult(label=label, correct_count=correct_count, total_count=len(exercise.items), items=items)
 
     t1_ex_b = _gapfill_exercise_result("Task 1 – B (vocabulary)", "task1.b", exam.task1.exercise_b)
@@ -377,7 +393,6 @@ def grade_submission(db: Session, submission: ReadingExamSubmission) -> ReadingE
     total_items = sum(t.total_count for t in task_results)
     overall_score = round((total_correct / total_items) * 100, 1) if total_items else 0.0
     band = band_from_score(overall_score)
-    errors = [ErrorItem(**e) for e in ai_result["errors"]]
 
     session_row = PracticeSession(
         skill="reading",
@@ -385,7 +400,7 @@ def grade_submission(db: Session, submission: ReadingExamSubmission) -> ReadingE
         duration_seconds=submission.duration_seconds,
         score=overall_score,
         band=band,
-        summary=ai_result["overall_comment"],
+        summary=summary,
         errors=ai_result["errors"],
         raw_response={"tasks": [t.model_dump() for t in task_results], "ai": ai_result},
     )
@@ -397,7 +412,7 @@ def grade_submission(db: Session, submission: ReadingExamSubmission) -> ReadingE
         session_id=session_row.id,
         overall_score=overall_score,
         band=band,
-        summary=ai_result["overall_comment"],
+        summary=summary,
         tasks=task_results,
         errors=errors,
         created_at=session_row.created_at,
