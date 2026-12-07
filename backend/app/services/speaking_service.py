@@ -117,7 +117,11 @@ def get_examiner_turn(db: Session, task_name: SpeakingTaskName, request: Speakin
     history, context = request.history, request.context
     system_prompt = TASK_INSTRUCTIONS[task_name]
     if task_name == "conversation":
-        system_prompt = system_prompt.format(**context)
+        topic = context.get("topic")
+        if not topic:
+            # Error del cliente (no de la IA): el router lo traduce a 422.
+            raise ValueError("The conversation task needs a 'topic' in context.")
+        system_prompt = system_prompt.format(topic=topic)
 
     candidate_turns = sum(1 for t in history if t.role == "candidate")
     followup_answers = candidate_turns - 1 if task_name == "topic" and candidate_turns > 0 else candidate_turns

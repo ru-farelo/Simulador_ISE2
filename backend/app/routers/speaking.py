@@ -28,6 +28,8 @@ def post_turn(
 ) -> SpeakingTurnResponse:
     try:
         return speaking_service.get_examiner_turn(db, task_name, request)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AIServiceError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
