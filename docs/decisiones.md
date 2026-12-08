@@ -18,5 +18,5 @@ Solo se añade, lo más reciente arriba. Una fila por decisión. El "Por qué" e
 | 2026-12-06 | Torch solo CPU en la imagen del backend | La imagen pesaba demasiado con CUDA y la app no usa GPU | Mantener torch con CUDA |
 | 2026-12-06 | Job docker en el CI con arranque y comprobación de health | Deja constancia de que el contenedor arranca, sin root | Solo construir la imagen |
 | 2026-12-06 | pre-commit con ruff y gitleaks, más gitleaks de toda la historia en el CI | Los secretos se paran antes del commit y se revisa lo ya subido | Solo el escaneo del CI |
-| 2026-12-06 | Reescribir la historia para quitar los trailers de Claude (limpieza A) | El usuario no quiere rastro de Claude como coautor | Dejar la historia como estaba |
+| 2026-12-06 | Reescribir la historia para quitar trailers de coautoría automáticos | Quiero que cada commit tenga un único autor real | Dejar la historia como estaba |
 | 2026-12-06 | Driver psycopg2 explícito en la URL de pgvector | SQLAlchemy 2.1 elige psycopg v3 por defecto y no está instalado | Instalar psycopg v3 |

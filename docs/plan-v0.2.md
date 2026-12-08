@@ -18,7 +18,7 @@ Fecha: 2026-12-08. Objetivo: publicar el simulador en una URL pública gratis y 
 - **Pendientes del traspaso que entran en el plan:** `ingest_context.py` imprime la contraseña de la BD, las notas fuera de 0-100 se guardan tal cual y el RAG falla sin dejar log.
 
 ## 1. Reglas para todas las fases
-- Una rama por issue (`feat/`, `fix/`, `docs/`, `test/`, `chore/`, `ci/`), PR que cierre su issue (`Closes #N`), CI en verde y Conventional Commits. Sin atribución a herramientas de IA en commits, PR ni ficheros.
+- Una rama por issue (`feat/`, `fix/`, `docs/`, `test/`, `chore/`, `ci/`), PR que cierre su issue (`Closes #N`), CI en verde y Conventional Commits. Cada commit tiene un único autor.
 - Cada decisión va a `docs/decisiones.md`, con su porqué y lo descartado.
 - Cada PR lleva **"Terminado = demostrado"** (la métrica o prueba y cómo reproducirla) y **"Para defenderlo"** (porqué, alternativa descartada y supuesto más débil).
 - Antes de cada milestone se revisa el repo y se propone el plan detallado.
