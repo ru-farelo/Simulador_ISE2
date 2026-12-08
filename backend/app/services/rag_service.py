@@ -1,5 +1,5 @@
-"""Retrieval over the candidate's own study material (ingested from
-/context by scripts/ingest_context.py). Degrades gracefully to "no
+"""Retrieval over the ingested reference material (`context/` locally, the
+public `corpus/` in the demo; see scripts/ingest_context.py). Degrades gracefully to "no
 context" if the vector DB isn't reachable — RAG is an enhancement to
 grading, not a hard dependency for it.
 """
@@ -51,7 +51,7 @@ def retrieve(query: str, top_k: int = 3) -> list[dict]:
 def format_context_block(chunks: list[dict]) -> str:
     if not chunks:
         return ""
-    lines = ["Relevant excerpts from the candidate's own study material (use only if genuinely relevant):"]
+    lines = ["Relevant excerpts from reference material (use only if genuinely relevant):"]
     for chunk in chunks:
         snippet = chunk["content"][:600]
         lines.append(f"- [{chunk['source']}] {snippet}")
