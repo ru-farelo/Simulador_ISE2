@@ -1,6 +1,6 @@
 # Traspaso: dónde lo dejamos
 
-Se sobrescribe al cerrar cada sesión. Lo primero que lee un chat nuevo, junto con `CLAUDE.md`. Las decisiones y su porqué están en `decisiones.md`.
+Se sobrescribe al cerrar cada etapa de trabajo. Es lo primero que leo al retomar el proyecto, junto con `CONTRIBUTING.md`. Las decisiones y su porqué están en `decisiones.md`.
 
 **Última actualización:** 2026-12-08
 
@@ -18,12 +18,12 @@ Plan "nivel producción" de 6 pasos, completo (PR #18-#37, todas fusionadas, CI 
 - Actions en versiones Node 24 (#37).
 
 ## Siguiente paso
-Activar branch protection en `main` exigiendo `backend`, `frontend`, `secrets` y `docker` (lo hace el usuario).
+M1 de `docs/plan-v0.2.md`, empezando por P5 (#44). `main` ya está protegida (PR y CI obligatorios).
 
 ## Abierto
 - PR de Dependabot #20 (grupo backend): antes, cambiar `VECTOR_DB_URL` del `.env` a `postgresql+psycopg2://`.
 - #21 (anthropic 2.17): probar con una API key real en `.env`.
-- #23 (pypdf 7): probar la ingesta con un PDF real de `context/` (lo hace el usuario).
+- #23 (pypdf 7): probar la ingesta con un PDF real de `context/` (prueba manual pendiente).
 
 ## Pendientes (máximo 10)
 - Nota de la IA fuera de 0-100 se guarda tal cual (Writing y Speaking).
@@ -33,6 +33,5 @@ Activar branch protection en `main` exigiendo `backend`, `frontend`, `secrets` y
 - 4 warnings de lint en el frontend (Reading, Writing, Speaking).
 - `ruff format` pendiente en una PR solo de formato.
 - `scripts/ingest_context.py:61` imprime `VECTOR_DB_URL` con la contraseña.
-- CLAUDE.md: prefijos de rama (`test/`, `ci/`) e idioma de commits desalineados con la práctica.
 - Documentar `requirements-dev.txt`; valorar fijar actions por SHA.
 - Borrar la rama local `backup/main-antes-limpieza` y las ramas locales ya fusionadas.
