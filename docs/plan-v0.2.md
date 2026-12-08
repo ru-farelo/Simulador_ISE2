@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-08. Objetivo: publicar el simulador en una URL pública gratis y medir lo que hace la IA (evaluación, guardrails, LangGraph), con una identidad visual propia.
 
-**Numeración.** Los números `P1`-`P17` son los del plan. En GitHub, issues y PR comparten contador: al crearlas con el script de la sección 4 tendrán otro número (a partir de #39). Cada PR cierra la issue real con `Closes #N`.
+**Numeración.** Los números `P1`-`P17` son los del plan. En GitHub, issues y PR comparten contador: al crearlas con el script de la sección 4 tendrán otro número. Cada PR cierra la issue real con `Closes #N`.
 
 ## 0. Punto de partida (revisado en el repo el 2026-12-08)
 - **Ya existe:** Dockerfile no root con healthcheck, job `docker` en el CI, release a GHCR, CHANGELOG, pre-commit con gitleaks, Dependabot y 126 tests. El hueco es el **despliegue público** y quitar **torch**.
