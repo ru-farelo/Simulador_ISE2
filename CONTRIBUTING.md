@@ -53,7 +53,7 @@ Ejecuta en local lo mismo que el CI (`.github/workflows/ci.yml`): lint y tests d
 - **PR:** siguen `.github/pull_request_template.md`.
 - **Cambios en `.github/workflows/`:** se prueban en su PR antes de fusionar (el CI tiene `workflow_dispatch`).
 - **Dependencias con versión fijada.** Backend: `requirements.txt` (producción), `requirements-ci.txt` (CI) y `requirements-dev.txt`. Frontend: `package-lock.json`. Dependabot propone actualizaciones semanales; se revisan como cualquier PR.
-- **Los tests nunca llaman a la API real del LLM ni a pgvector.** Se mockean. El CI no instala torch, spaCy ni sentence-transformers a propósito.
+- **Los tests nunca llaman a la API real del LLM ni a pgvector.** Se mockean. El CI no instala FastEmbed, onnxruntime ni spaCy a propósito.
 - **Cobertura:** el `--cov-fail-under` del CI es el suelo actual. Al añadir tests se sube; nunca se baja para que pase una PR.
 - **Secretos:** las API keys solo en `backend/.env` (ignorado por git). Nunca en el frontend, en el código ni en los workflows.
 

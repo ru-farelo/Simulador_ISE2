@@ -191,7 +191,9 @@ def test_log_retrieval_persists_query_results_and_origin(db):
 # --- embeddings -------------------------------------------------------------------
 
 
-class FakeArray:
+class FakeVector:
+    """Imita el np.ndarray que FastEmbed devuelve por cada texto."""
+
     def __init__(self, data):
         self.data = data
 
@@ -203,9 +205,10 @@ class FakeModel:
     def __init__(self):
         self.calls = []
 
-    def encode(self, texts, normalize_embeddings=False):
-        self.calls.append((texts, normalize_embeddings))
-        return FakeArray([[float(i)] * 3 for i, _ in enumerate(texts)])
+    def embed(self, texts):
+        self.calls.append(texts)
+        # FastEmbed devuelve un generador, no una lista.
+        return (FakeVector([float(i)] * 3) for i, _ in enumerate(texts))
 
 
 @pytest.fixture
@@ -215,13 +218,25 @@ def fake_model(monkeypatch):
     return model
 
 
-def test_embed_texts_requests_normalized_vectors_as_plain_lists(fake_model):
+def test_embed_texts_returns_one_plain_list_per_text(fake_model):
     result = embeddings.embed_texts(["one", "two"])
 
     assert result == [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]
-    assert fake_model.calls == [(["one", "two"], True)]
+    assert fake_model.calls == [["one", "two"]]
 
 
 def test_embed_query_returns_the_single_vector(fake_model):
     assert embeddings.embed_query("hello") == [0.0, 0.0, 0.0]
-    assert fake_model.calls == [(["hello"], True)]
+    assert fake_model.calls == [["hello"]]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2"),
+        ("sentence-transformers/all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2"),
+        ("BAAI/bge-small-en-v1.5", "BAAI/bge-small-en-v1.5"),
+    ],
+)
+def test_fastembed_model_name_accepts_short_and_full_names(name, expected):
+    assert embeddings.fastembed_model_name(name) == expected

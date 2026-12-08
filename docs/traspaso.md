@@ -11,7 +11,7 @@ Simulador local del Trinity ISE II (B2) con corrección por IA y RAG sobre mater
 Plan "nivel producción" de 6 pasos, completo (PR #18-#37, todas fusionadas, CI en verde en `main` 0209520):
 - Higiene del repo, Dependabot agrupado, plantilla de PR, regla de autoría.
 - pre-commit (ruff, gitleaks) y job `secrets` con gitleaks sobre toda la historia.
-- Job `docker`: build, arranque con `--wait`, health y usuario no root. Imagen con torch solo CPU.
+- Job `docker`: build, arranque con `--wait`, health y usuario no root. Imagen sin torch: embeddings con FastEmbed (ONNX).
 - Tests de Writing, Reading, RAG y Speaking (124 + 2 de versión). Cobertura mínima 53 %.
 - 7 fallos corregidos: IA malformada → 502 sin guardar nada; ítems sin clave; conversation sin topic → 422.
 - Release `v0.1.0` publicada: GitHub Release + `ghcr.io/ru-farelo/simulador_ise2-backend` (0.1.0, 0.1, latest), pública.

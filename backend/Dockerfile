@@ -13,17 +13,21 @@ WORKDIR /srv
 # en el volumen montado en /srv/app/data (ver docker-compose.yml).
 RUN useradd --create-home --uid 1000 app
 
-# torch llega como dependencia de sentence-transformers. En Linux, el de PyPI
-# trae ~2 GB de librerías CUDA que el contenedor no usa (no tiene GPU). Se
-# instala antes la build solo-CPU del índice oficial de PyTorch, con la misma
-# versión que resolvería pip; así el siguiente pip ve torch ya satisfecho.
-# Al subir sentence-transformers, revisa que esta versión siga siendo válida.
-ARG TORCH_VERSION=2.15.0
-RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch==${TORCH_VERSION}"
-
 COPY requirements.txt .
-RUN pip install -r requirements.txt \
-    && python -c "import torch; assert not torch.cuda.is_available() and torch.version.cuda is None, 'torch con CUDA'; print('torch', torch.__version__)"
+RUN pip install -r requirements.txt
+# Los embeddings van con FastEmbed (onnxruntime). Si alguna dependencia vuelve
+# a traer torch (cientos de MB), el build falla aquí.
+RUN if pip show torch >/dev/null 2>&1; then echo "torch no debe estar en la imagen" && exit 1; fi
+
+# El modelo de embeddings (~90 MB, ONNX) se descarga al construir, no al
+# arrancar: en Render Free el contenedor se duerme y cada arranque en frío
+# volvería a bajarlo. HF_HUB_OFFLINE=1 hace que, en ejecución, un modelo que no
+# esté en la imagen falle en vez de descargarse a escondidas.
+ARG EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+ENV EMBEDDING_MODEL=${EMBEDDING_MODEL} \
+    FASTEMBED_CACHE_PATH=/srv/models
+RUN python -c "import os; from fastembed import TextEmbedding; TextEmbedding(os.environ['EMBEDDING_MODEL'])"
+ENV HF_HUB_OFFLINE=1
 
 COPY --chown=app:app app ./app
 RUN mkdir -p /srv/app/data && chown app:app /srv/app/data

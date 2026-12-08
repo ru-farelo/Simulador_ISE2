@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
 ruff==0.8.4
+# Solo para scripts/filter_ngsl_pos.py (uso offline); fuera de la imagen.
+spacy==3.8.14

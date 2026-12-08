@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     database_path: str = "./app/data/app.db"
     vector_db_url: str = "postgresql+psycopg2://ise2:ise2@localhost:5432/ise2_vectors"
-    embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     context_dir: str = "../context"
 
     @property
