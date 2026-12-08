@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pypdf import PdfReader  # noqa: E402
 from sqlalchemy import delete  # noqa: E402
 
-from app.core.config import get_settings  # noqa: E402
+from app.core.config import get_settings, redact_url  # noqa: E402
 from app.core.vector_db import VectorSessionLocal, init_vector_db  # noqa: E402
 from app.models.vector_models import ContextChunk  # noqa: E402
 from app.services.chunking import chunk_paragraphs  # noqa: E402
@@ -58,7 +58,7 @@ def main() -> None:
         print(f"CONTEXT_DIR not found: {context_root}")
         return
 
-    print(f"Initialising vector DB ({settings.vector_db_url})...")
+    print(f"Initialising vector DB ({redact_url(settings.vector_db_url)})...")
     init_vector_db()
 
     pdf_files = sorted(context_root.rglob("*.pdf"))
