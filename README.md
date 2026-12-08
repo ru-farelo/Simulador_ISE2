@@ -1,10 +1,16 @@
-# Trinity ISE II: simulador de examen
+# Simulador del examen ISE II (B2)
 
 [![CI](https://github.com/ru-farelo/Simulador_ISE2/actions/workflows/ci.yml/badge.svg)](https://github.com/ru-farelo/Simulador_ISE2/actions/workflows/ci.yml)
 
 Simulador local de examen oral y escrito para el Trinity ISE II (B2), con
 corrección por IA personalizada al contexto y a los errores recurrentes del
 candidato.
+
+> **Aviso.** Proyecto personal, no afiliado a Trinity College London ni
+> respaldado por esta institución. Las correcciones las genera un modelo de IA
+> y pueden contener errores. La demo pública usa como material de referencia
+> un corpus público ([`corpus/README.md`](corpus/README.md)), nunca el
+> material personal de `context/`.
 
 **Estado actual:** Dashboard, Reading (Task 1/2/3), Writing (Task 4) y
 Speaking & Listening (Topic, Collaborative, Conversation e Independent
