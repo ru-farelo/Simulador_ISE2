@@ -1,13 +1,16 @@
-"""Ingest every PDF under CONTEXT_DIR into the pgvector store.
+"""Ingest every PDF under CONTEXT_DIR (or --dir) into the pgvector store.
 
 Run from backend/:
     venv/Scripts/python.exe scripts/ingest_context.py
+    venv/Scripts/python.exe scripts/ingest_context.py --dir ../corpus    # public demo corpus
+    venv/Scripts/python.exe scripts/ingest_context.py --dir ../corpus --dry-run
 
 Idempotent: re-running deletes and recreates the chunks for any file whose
 content changed (keyed by relative path), so editing a PDF and re-running
 just refreshes it rather than duplicating rows.
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -51,11 +54,35 @@ def ingest_file(pdf_path: Path, context_root: Path, db) -> tuple[str, int]:
     return relative, len(chunks)
 
 
+def dry_run(context_root: Path) -> None:
+    """Extract and chunk without embeddings or database: what would be ingested."""
+    total = 0
+    for pdf_path in sorted(context_root.rglob("*.pdf")):
+        text = extract_text(pdf_path)
+        relative = pdf_path.relative_to(context_root).as_posix()
+        if len(text.strip()) < MIN_EXTRACTED_CHARS:
+            print(f"  SKIP  {relative}")
+            continue
+        chunks = chunk_paragraphs(text)
+        total += len(chunks)
+        print(f"  {len(chunks):>5} chunks  {len(text):>9} chars  {relative}")
+    print(f"\nDry run: {total} chunk(s) in total. Nothing was written.")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dir", help="folder with the PDFs (default: CONTEXT_DIR)")
+    parser.add_argument("--dry-run", action="store_true", help="extract and chunk only")
+    args = parser.parse_args()
+
     settings = get_settings()
-    context_root = Path(settings.context_dir).resolve()
+    context_root = Path(args.dir or settings.context_dir).resolve()
     if not context_root.is_dir():
-        print(f"CONTEXT_DIR not found: {context_root}")
+        print(f"Folder not found: {context_root}")
+        return
+
+    if args.dry_run:
+        dry_run(context_root)
         return
 
     print(f"Initialising vector DB ({redact_url(settings.vector_db_url)})...")
