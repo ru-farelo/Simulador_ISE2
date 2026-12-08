@@ -37,3 +37,8 @@ Thumbs.db
 htmlcov/
 .pytest_cache/
 .ruff_cache/
+
+# Notas locales de herramientas de desarrollo (no se versionan)
+CLAUDE.md
+.claude/
+AGENTS.md
