@@ -32,6 +32,5 @@ M1 de `docs/plan-v0.2.md`, empezando por P5 (#44). `main` ya está protegida (PR
 - Sin tests de routers: `fastapi` no está en `requirements-ci.txt`.
 - 4 warnings de lint en el frontend (Reading, Writing, Speaking).
 - `ruff format` pendiente en una PR solo de formato.
-- `scripts/ingest_context.py:61` imprime `VECTOR_DB_URL` con la contraseña.
 - Documentar `requirements-dev.txt`; valorar fijar actions por SHA.
 - Borrar la rama local `backup/main-antes-limpieza` y las ramas locales ya fusionadas.
