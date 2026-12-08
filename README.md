@@ -163,7 +163,7 @@ venv\Scripts\python.exe scripts/ingest_context.py
 
 El script extrae el texto de cada PDF, lo trocea por párrafo/sección
 (nunca por un número fijo de caracteres), genera embeddings localmente
-(`sentence-transformers`, sin API externa) y los guarda en pgvector. Es
+(FastEmbed con `all-MiniLM-L6-v2` en ONNX, sin torch ni API externa) y los guarda en pgvector. Es
 idempotente: si editas un PDF y vuelves a ejecutar el script, sus
 fragmentos se actualizan sin duplicarse. Los PDFs escaneados o con solo
 imágenes (sin texto seleccionable) se detectan y se omiten con un aviso;

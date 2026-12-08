@@ -111,6 +111,12 @@ jobs:
           echo
           test "$(docker compose exec -T backend id -u)" != "0"
           docker compose ps
+      - name: Memory footprint
+        run: |
+          # RAM en reposo y pico al cargar el modelo de embeddings con la
+          # primera consulta (el import es diferido). Render Free da 512 MB.
+          docker stats --no-stream --format '{{.Name}} idle={{.MemUsage}}'
+          docker compose exec -T backend python -c "import resource, time; t = time.time(); from app.services.embeddings import embed_query; v = embed_query('How do I structure an argumentative essay?'); print(f'dim={len(v)} first_query_s={time.time() - t:.1f} peak_rss_mb={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f}')"
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 100

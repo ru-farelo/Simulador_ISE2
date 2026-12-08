@@ -1,5 +1,5 @@
 # Dependencias mínimas para lint y tests unitarios en CI.
-# El stack pesado de ML (torch, spaCy, sentence-transformers) se queda fuera
+# El stack de ML (FastEmbed con onnxruntime, spaCy) se queda fuera
 # a propósito, y los tests nunca llaman a la API real de Anthropic.
 pytest==9.2.0
 pytest-cov==6.0.0
