@@ -18,7 +18,7 @@ Plan "nivel producción" de 6 pasos, completo (PR #18-#37, todas fusionadas, CI 
 - Actions en versiones Node 24 (#37).
 
 ## Siguiente paso
-Activar branch protection en `main` exigiendo `backend`, `frontend`, `secrets` y `docker`.
+M1 de `docs/plan-v0.2.md`, empezando por P5 (#44). `main` ya está protegida (PR y CI obligatorios).
 
 ## Abierto
 - PR de Dependabot #20 (grupo backend): antes, cambiar `VECTOR_DB_URL` del `.env` a `postgresql+psycopg2://`.
