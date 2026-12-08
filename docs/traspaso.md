@@ -1,6 +1,6 @@
 # Traspaso: dónde lo dejamos
 
-Se sobrescribe al cerrar cada etapa de trabajo. Es lo primero que leo al retomar el proyecto, junto con `CONTRIBUTING.md`. Las decisiones y su porqué están en `decisiones.md`.
+Estado del proyecto y siguiente paso. Las decisiones y su porqué están en `decisiones.md`; cómo trabajar en el repo, en `CONTRIBUTING.md`.
 
 **Última actualización:** 2026-12-08
 
@@ -25,7 +25,7 @@ M1 de `docs/plan-v0.2.md`, empezando por P5 (#44). `main` ya está protegida (PR
 - #21 (anthropic 2.17): probar con una API key real en `.env`.
 - #23 (pypdf 7): probar la ingesta con un PDF real de `context/` (prueba manual pendiente).
 
-## Pendientes (máximo 10)
+## Pendientes
 - Nota de la IA fuera de 0-100 se guarda tal cual (Writing y Speaking).
 - Speaking: una sesión vacía se corrige y se guarda igual.
 - RAG: si fallan pgvector o el modelo, no deja log.

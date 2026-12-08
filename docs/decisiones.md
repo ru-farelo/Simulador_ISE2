@@ -1,6 +1,6 @@
 # Decisiones
 
-Solo se añade, lo más reciente arriba. Una fila por decisión. El "Por qué" es obligatorio. Si pasa de ~60 filas, lo viejo va a `decisiones-archivo.md`.
+Decisiones técnicas del proyecto, la más reciente arriba.
 
 | Fecha | Decisión | Por qué | Descartado |
 |---|---|---|---|

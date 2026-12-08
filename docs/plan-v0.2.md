@@ -26,14 +26,14 @@ Fecha: 2026-12-08. Objetivo: publicar el simulador en una URL pública gratis y 
 - **Riesgos legales de una demo pública:** la cabecera dice "Trinity College London" (hace falta un aviso de no afiliación) y `context/` es material personal o con derechos (la demo necesita un corpus propio o público).
 - **Pendientes del traspaso que entran en el plan:** `ingest_context.py` imprime la contraseña de la BD, las notas fuera de 0-100 se guardan tal cual y el RAG falla sin dejar log.
 
-## 1. Reglas para todas las fases
-- Una rama por issue (`feat/`, `fix/`, `docs/`, `test/`, `chore/`, `ci/`), PR que cierre su issue (`Closes #N`), CI en verde y Conventional Commits. Cada commit tiene un único autor.
-- Cada decisión va a `docs/decisiones.md`, con su porqué y lo descartado.
-- Cada PR lleva **"Terminado = demostrado"** (la métrica o prueba y cómo reproducirla) y **"Para defenderlo"** (porqué, alternativa descartada y supuesto más débil).
-- Antes de cada milestone se revisa el repo y se propone el plan detallado.
-- Al cerrar cada milestone: `docs/traspaso.md` y CHANGELOG al día.
+## 1. Forma de trabajo
+- Cada issue tiene su rama y su PR (`Closes #N`), con el CI en verde y Conventional Commits.
+- Las decisiones quedan en `docs/decisiones.md`, con su porqué y la alternativa descartada.
+- Cada PR explica cómo se comprueba el resultado y por qué se eligió esa opción.
+- Cada milestone empieza con una revisión del código que toca.
+- Al cerrar un milestone se actualizan `docs/traspaso.md` y el CHANGELOG.
 
-### Restricciones
+### Límites del alcance
 - Nada de torch en la imagen de producción. Embeddings de consulta y re-ranker en ONNX o por API.
 - La demo pública no usa `context/`.
 - LangGraph solo en el flujo de corrección de Writing. El resto del RAG sigue con pgvector a mano.
@@ -63,7 +63,7 @@ FastEmbed (ONNX) con el mismo `all-MiniLM-L6-v2` para la consulta y la ingesta. 
 
 **P4 feat(infra): despliegue público con CD** `feat` `infra`
 Backend en **Render Free** a partir de la imagen de GHCR, con el frontend servido por la misma imagen (una URL, sin CORS). Postgres con pgvector en **Neon Free**. Límites verificados el 2026-12-08:
-- Render Free: 0,1 CPU y 512 MB, se duerme a los 15 min sin tráfico (≈1 min en arrancar), 750 h/mes por workspace, disco no persistente; despliegue de imágenes de GHCR y *deploy hook* con `imgURL` ([free](https://render.com/docs/free), [imágenes](https://render.com/docs/deploying-an-image)). SUPOSICIÓN: la doc no dice de forma explícita que el plan Free admita imágenes; se confirma en el primer deploy manual.
+- Render Free: 0,1 CPU y 512 MB, se duerme a los 15 min sin tráfico (≈1 min en arrancar), 750 h/mes por workspace, disco no persistente; despliegue de imágenes de GHCR y *deploy hook* con `imgURL` ([free](https://render.com/docs/free), [imágenes](https://render.com/docs/deploying-an-image)). Sin verificar: la doc no dice de forma explícita que el plan Free admita imágenes; se confirma en el primer deploy manual.
 - Neon Free: pgvector en todos los planes, 1 GB por proyecto, 100 CU-h al mes y escala a cero a los 5 min ([planes](https://neon.com/docs/introduction/plans), [pgvector](https://neon.com/docs/extensions/pgvector)).
 - Descartados: Hugging Face Spaces (los Spaces Docker exigen un plan de pago, [doc](https://huggingface.co/docs/hub/spaces-overview)), Supabase Free (500 MB y pausa tras una semana sin actividad, [precios](https://supabase.com/pricing)) y Render Postgres Free (caduca a los 30 días).
 - [ ] Deploy automático al publicar una release (job en `release.yml` que llama al *deploy hook* con el digest) y `/api/health` en verde en la URL pública.
@@ -73,13 +73,13 @@ Backend en **Render Free** a partir de la imagen de GHCR, con el frontend servid
 - [ ] La URL se enmascara en los logs y un test lo comprueba.
 
 **P6 docs(legal): transparencia del AI Act y aviso de no afiliación** `docs` `security`
-El artículo 50 del AI Act obliga a informar de que se interactúa con una IA ([Comisión Europea](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)). SUPOSICIÓN: no está claro que se aplique a un proyecto personal sin ánimo de lucro; el aviso cuesta poco.
+El artículo 50 del AI Act obliga a informar de que se interactúa con una IA ([Comisión Europea](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)). Sin verificar: no está claro que se aplique a un proyecto personal sin ánimo de lucro; el aviso cuesta poco.
 - [ ] Aviso visible: "Las correcciones las genera una IA (modelo X) y pueden contener errores. No afiliado a Trinity College London."
 - [ ] La demo pública usa un corpus propio o público, nunca `context/`.
 
 ### M2: Evaluación, observabilidad y guardrails
 **P7 feat(eval): harness de evaluación de Writing** `feat` `eval`
-Datos: un subconjunto de un corpus público con nota (Write & Improve con nivel CEFR o ELLIPSE), si su licencia lo permite; si no, se queda en local y al repo solo van los resultados. SUPOSICIÓN: licencias sin comprobar. La referencia es la nota humana: Claude es otro proveedor que se mide, no la verdad [J1, J2].
+Datos: un subconjunto de un corpus público con nota (Write & Improve con nivel CEFR o ELLIPSE), si su licencia lo permite; si no, se queda en local y al repo solo van los resultados. Sin verificar: licencias sin comprobar. La referencia es la nota humana: Claude es otro proveedor que se mide, no la verdad [J1, J2].
 - [ ] `eval/run_writing.py` saca, por proveedor: banda exacta, ±1, MAE y **QWK** (*quadratic weighted kappa*, la métrica estándar de acuerdo en corrección automática) [E1, E2].
 - [ ] **Baseline barato** con scikit-learn (embeddings o rasgos lingüísticos + regresión), entrenado offline en `eval/`, fuera de la imagen. El LLM tiene que ganarle.
 - [ ] **Sesgo por longitud:** correlación entre longitud del texto y error de nota [E1].
