@@ -166,7 +166,7 @@ def test_format_context_block_lists_chunks_in_order_under_header():
 
     lines = rag_service.format_context_block(chunks).split("\n")
 
-    assert lines[0].startswith("Relevant excerpts from the candidate's own study material")
+    assert lines[0].startswith("Relevant excerpts from reference material")
     assert lines[1:] == ["- [a.pdf] First excerpt.", "- [b.pdf] Second excerpt."]
 
 

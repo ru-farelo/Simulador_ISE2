@@ -10,8 +10,8 @@ EMBEDDING_DIM = 384  # all-MiniLM-L6-v2
 
 
 class ContextChunk(VectorBase):
-    """One paragraph-sized chunk of the candidate's own study material,
-    ingested from /context by scripts/ingest_context.py.
+    """One paragraph-sized chunk of reference material (`context/` or `corpus/`),
+    ingested by scripts/ingest_context.py.
     """
 
     __tablename__ = "context_chunks"

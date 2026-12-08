@@ -27,7 +27,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Trinity ISE II Coach API", version=__version__, lifespan=lifespan)
+app = FastAPI(title="ISE II Practice API", version=__version__, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,3 +52,9 @@ app.include_router(planner.router)
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/about")
+def about() -> dict[str, str]:
+    """Lo que la interfaz necesita para el aviso de IA: qué modelo corrige."""
+    return {"version": __version__, "ai_model": settings.anthropic_model}
