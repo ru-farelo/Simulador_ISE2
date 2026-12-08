@@ -37,3 +37,7 @@ Thumbs.db
 htmlcov/
 .pytest_cache/
 .ruff_cache/
+
+# Corpus público de la demo: se descarga con scripts/fetch_public_corpus.py
+corpus/*
+!corpus/README.md
