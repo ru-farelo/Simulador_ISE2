@@ -4,6 +4,7 @@ Decisiones técnicas del proyecto, la más reciente arriba.
 
 | Fecha | Decisión | Por qué | Descartado |
 |---|---|---|---|
+| 2026-12-08 | Evaluar la corrección contra notas humanas (QWK, MAE) y frente a un baseline de scikit-learn, no contra Claude | Los papers recientes muestran sesgos del LLM como juez y por longitud; sin referencia humana solo se mide parecido entre modelos | Tomar la nota de Claude como verdad |
 | 2026-12-08 | Demo pública en Render Free (imagen de GHCR) con Postgres+pgvector en Neon Free | Los Spaces Docker de Hugging Face exigen plan de pago; Render despliega por digest con deploy hook y Neon da 1 GB y pgvector gratis | HF Spaces con PRO, Supabase Free (500 MB, pausa semanal), Render Postgres (caduca a 30 días) |
 | 2026-12-08 | Quitar torch con FastEmbed (ONNX) y el mismo all-MiniLM-L6-v2 | Mismo modelo y misma dimensión (384): el recall no debería cambiar (se mide en P3) y la imagen deja de cargar torch | Cambiar de modelo de embeddings en el mismo paso |
 | 2026-12-07 | Subir checkout, setup-python y setup-node a v7 (Node 24) | GitHub avisó de que Node 20 está obsoleto; el CI se rompería al retirarlo | Fijar las actions por SHA |
