@@ -15,7 +15,7 @@ from app.data.writing_prompts import FIXED_PROMPTS
 from app.models import db_models
 from app.models.writing import WritingSubmission
 from app.services import writing_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 # --- dobles y fixtures --------------------------------------------------------
 

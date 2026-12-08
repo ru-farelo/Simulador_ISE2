@@ -9,7 +9,8 @@ Idempotent in the sense that re-running just overwrites translation_es/
 example again with a fresh pass — safe to re-run, though normally only
 needed once.
 
-Uses the LOCAL model (Ollama), not Claude. Ollama must be running
+Uses the light LLM chain (LLM_LIGHT_CHAIN, Ollama by default): this is
+high-volume, low-risk generation. With Ollama, it must be running
 (`ollama serve`) with the configured model pulled.
 
 Run from backend/:
@@ -26,7 +27,7 @@ from sqlalchemy import select  # noqa: E402
 from app.core.db import SessionLocal, init_db  # noqa: E402
 from app.models.db_models import LearningItem  # noqa: E402
 from app.services.batch_generation import generate_with_retry, tokens_for_batch  # noqa: E402
-from app.services.local_client import structured_completion  # noqa: E402
+from app.services.llm_client import structured_completion  # noqa: E402
 
 BATCH_SIZE = 20  # smaller than the Claude-era 40 — local generation is slower, keep batches modest
 
@@ -73,6 +74,7 @@ def generate_batch(items: list[LearningItem]) -> dict:
         tool_description="Submit the Spanish translation and new example sentence per item.",
         input_schema=TOOL_SCHEMA,
         max_tokens=tokens_for_batch(len(items)),
+        tier="light",
     )
 
 

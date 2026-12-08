@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.data.gsl_seed import GSL_TOP_200  # noqa: E402
-from app.services.anthropic_client import structured_completion  # noqa: E402
+from app.services.llm_client import structured_completion  # noqa: E402
 
 SYSTEM_PROMPT = (
     "You are curating a blacklist of English words that are too basic for a B2-level "

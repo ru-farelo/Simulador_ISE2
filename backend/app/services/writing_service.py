@@ -7,8 +7,8 @@ from app.data.writing_prompts import FIXED_PROMPTS
 from app.models.db_models import PracticeSession
 from app.models.schemas import ErrorItem
 from app.models.writing import ModelSentence, WritingCorrectionResult, WritingPrompt, WritingSubmission
-from app.services.anthropic_client import AIServiceError, structured_completion
 from app.services.grading_common import band_from_score
+from app.services.llm_client import AIServiceError, structured_completion
 from app.services.rag_service import format_context_block, log_retrieval, retrieve
 
 GENRE_REGISTER_NOTE = {

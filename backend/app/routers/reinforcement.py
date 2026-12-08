@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.models.reinforcement import DueReinforcementItem, ReinforcementReviewRequest, ReinforcementReviewResult
 from app.services import reinforcement_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 router = APIRouter(prefix="/api/reinforcement", tags=["reinforcement"])
 

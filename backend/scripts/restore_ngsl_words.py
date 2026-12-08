@@ -10,7 +10,8 @@ many words are passed in) — see app/services/batch_generation.py for why:
 max_tokens now scales with batch size, and a truncated batch is
 automatically retried as two smaller ones instead of crashing.
 
-Uses the LOCAL model (Ollama), not Claude. Ollama must be running
+Uses the light LLM chain (LLM_LIGHT_CHAIN, Ollama by default): this is
+high-volume, low-risk generation. With Ollama, it must be running
 (`ollama serve`) with the configured model pulled.
 
 Idempotent: deletes any existing rows for these exact terms first.
@@ -29,7 +30,7 @@ from sqlalchemy import delete, select  # noqa: E402
 from app.core.db import SessionLocal, init_db  # noqa: E402
 from app.models.db_models import ItemProgress, LearningItem  # noqa: E402
 from app.services.batch_generation import generate_with_retry, tokens_for_batch  # noqa: E402
-from app.services.local_client import structured_completion  # noqa: E402
+from app.services.llm_client import structured_completion  # noqa: E402
 
 SOURCE_FILE = "NGSL"
 BATCH_SIZE = 15
@@ -74,6 +75,7 @@ def generate_batch(words: list[str]) -> dict:
         tool_description="Submit the generated flashcard items, one per word.",
         input_schema=TOOL_SCHEMA,
         max_tokens=tokens_for_batch(len(words)),
+        tier="light",
     )
 
 

@@ -16,9 +16,9 @@ Idempotent: re-running deletes and recreates every item whose
 source_file is "NGSL" (and its progress rows), same pattern as
 extract_learning_items.py.
 
-Uses the LOCAL model (Ollama), not Claude — this is exactly the
-high-volume, low-risk generation case local_client.py exists for. Ollama
-must be running (`ollama serve`) with the configured model pulled.
+Uses the light LLM chain (LLM_LIGHT_CHAIN, Ollama by default): this is
+high-volume, low-risk generation. With Ollama, it must be running
+(`ollama serve`) with the configured model pulled.
 
 Run from backend/:
     venv/Scripts/python.exe scripts/generate_ngsl_vocab.py
@@ -35,7 +35,7 @@ from app.core.db import SessionLocal, init_db  # noqa: E402
 from app.data.vocab_blacklist import VOCAB_BLACKLIST  # noqa: E402
 from app.models.db_models import ItemProgress, LearningItem  # noqa: E402
 from app.services.batch_generation import generate_with_retry, tokens_for_batch  # noqa: E402
-from app.services.local_client import structured_completion  # noqa: E402
+from app.services.llm_client import structured_completion  # noqa: E402
 from scripts.filter_ngsl_pos import filter_words  # noqa: E402
 
 SOURCE_FILE = "NGSL"
@@ -84,6 +84,7 @@ def generate_batch(words: list[str]) -> dict:
         tool_description="Submit the generated flashcard items, one per word.",
         input_schema=TOOL_SCHEMA,
         max_tokens=tokens_for_batch(len(words)),
+        tier="light",
     )
 
 

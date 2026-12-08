@@ -3,7 +3,7 @@ import uuid
 
 from app.data.listening_passages import FIXED_PASSAGES
 from app.models.speaking import ListeningPassage
-from app.services.anthropic_client import structured_completion
+from app.services.llm_client import structured_completion
 
 GENERATE_SYSTEM_PROMPT = (
     "You are an item writer for the Trinity College London ISE II exam (CEFR B2), "
