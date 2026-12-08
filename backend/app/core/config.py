@@ -2,6 +2,20 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+
+def redact_url(url: str) -> str:
+    """Devuelve la URL de una base de datos con la contraseña oculta, para logs.
+
+    Si la URL no se puede interpretar, no se devuelve nada de ella: podría
+    contener la contraseña en un formato que no sabemos separar.
+    """
+    try:
+        return make_url(url).render_as_string(hide_password=True)
+    except (ArgumentError, ValueError):
+        return "<URL de base de datos no válida>"
 
 
 class Settings(BaseSettings):
