@@ -9,13 +9,12 @@ memorising one canonical example — but generating one is a real AI call,
 so it's cached on the item (see _fill_prompt_cache) and reused across
 repeated /due requests until the item is actually reviewed.
 
-Model routing: generating those practice prompts is exactly the
-high-volume, low-risk case the local model (Ollama) is for — see
-local_client.py — so _generate_grammar_prompts/_generate_filler_prompts
-use it. Grading the candidate's actual answer (_grade_vocab, _grade_
-grammar, _grade_filler, _grade_pronunciation) stays on Claude via
-anthropic_client.py: that's feedback the candidate reads and trusts, not
-low-stakes drill content.
+Model routing: generating those practice prompts is the high-volume,
+low-risk case the light LLM chain is for (LLM_LIGHT_CHAIN, see
+llm_client.py), so _generate_grammar_prompts/_generate_filler_prompts use
+tier="light". Grading the candidate's actual answer (_grade_vocab, _grade_
+grammar, _grade_filler, _grade_pronunciation) stays on the main chain:
+that's feedback the candidate reads and trusts, not low-stakes drill content.
 """
 
 import datetime as dt
@@ -38,9 +37,8 @@ from app.models.learning import (
     LearningReviewResult,
     Phase2Prompt,
 )
-from app.services.anthropic_client import structured_completion
 from app.services.batch_generation import generate_with_retry, tokens_for_batch
-from app.services.local_client import structured_completion as local_structured_completion
+from app.services.llm_client import structured_completion
 from app.services.spaced_repetition import next_due_date, quality_from_correct, sm2_soft_fail, sm2_update
 
 # --------------------------------------------------------------- helpers
@@ -161,13 +159,14 @@ def _generate_grammar_prompts(items: list[LearningItem]) -> dict[int, dict]:
             f"[{it.id}] Structure: {it.term}\nDefinition: {it.definition}\nExample: {it.example}"
             for it in batch
         )
-        return local_structured_completion(
+        return structured_completion(
             system=GRAMMAR_PROMPT_SYSTEM,
             user_content=listing,
             tool_name="submit_prompts",
             tool_description="Submit one transformation prompt per grammar item.",
             input_schema=GRAMMAR_PROMPT_SCHEMA,
             max_tokens=tokens_for_batch(len(batch)),
+            tier="light",
         )
 
     result = generate_with_retry(items, call, label="grammar prompts")
@@ -177,13 +176,14 @@ def _generate_grammar_prompts(items: list[LearningItem]) -> dict[int, dict]:
 def _generate_filler_prompts(items: list[LearningItem]) -> dict[int, dict]:
     def call(batch: list[LearningItem]) -> dict:
         listing = "\n".join(f"[{it.id}] Expression: {it.term}\nUsage: {it.definition}" for it in batch)
-        return local_structured_completion(
+        return structured_completion(
             system=FILLER_PROMPT_SYSTEM,
             user_content=listing,
             tool_name="submit_prompts",
             tool_description="Submit one opening line per filler/connector item.",
             input_schema=FILLER_PROMPT_SCHEMA,
             max_tokens=tokens_for_batch(len(batch)),
+            tier="light",
         )
 
     result = generate_with_retry(items, call, label="filler prompts")

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.models.reading_exam import ReadingExamPublic, ReadingExamResult, ReadingExamSubmission
 from app.services import reading_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 router = APIRouter(prefix="/api/reading", tags=["reading"])
 

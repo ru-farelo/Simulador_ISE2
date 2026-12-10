@@ -10,7 +10,7 @@ from app.models.speaking import (
     SpeakingTurnResponse,
 )
 from app.services import speaking_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 router = APIRouter(prefix="/api/speaking", tags=["speaking"])
 

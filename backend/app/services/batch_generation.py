@@ -4,7 +4,7 @@ filler openers...). Two problems this fixes centrally, after the third
 script broke the same way:
 
 1. A fixed max_tokens constant doesn't scale with batch size, so a batch
-   large enough eventually gets truncated (anthropic_client.py now raises
+   large enough eventually gets truncated (llm_client.py now raises
    a clear AIServiceError for this instead of returning a bogus empty
    dict, but that alone just turns a KeyError into a different crash).
 2. There was no recovery — one bad batch failed the whole run. Now a
@@ -16,7 +16,7 @@ script broke the same way:
 from collections.abc import Callable
 from typing import Any
 
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 MIN_BATCH_SIZE = 5
 

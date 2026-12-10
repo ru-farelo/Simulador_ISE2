@@ -93,10 +93,10 @@ y errores recurrentes agrupados por categoría.
 
 ```
 Simulador_ISE2/
-├── backend/            FastAPI, único lugar que conoce ANTHROPIC_API_KEY
+├── backend/            FastAPI, único lugar que conoce las claves de los LLM
 │   └── app/
 │       ├── routers/    endpoints HTTP (delgados)
-│       ├── services/   lógica de negocio, RAG y llamadas a Claude
+│       ├── services/   lógica de negocio, RAG y llamadas al LLM
 │       ├── models/     esquemas Pydantic + modelos SQLAlchemy
 │       ├── core/       config y conexiones a base de datos (app + vectorial)
 │       └── data/       propuestas fijas de Writing y textos de Listening
@@ -106,9 +106,26 @@ Simulador_ISE2/
 └── docker-compose.yml  backend + Postgres/pgvector
 ```
 
-La API key de Anthropic vive **solo** en `backend/.env` y nunca se envía al
-frontend: todas las llamadas a Claude pasan por el backend, que actúa de
-proxy seguro.
+Las API keys viven **solo** en `backend/.env` y nunca se envían al
+frontend: todas las llamadas a los modelos pasan por el backend, que actúa
+de proxy seguro.
+
+### Proveedores de LLM
+
+`backend/app/services/llm_client.py` es la única pieza que habla con los
+modelos. Admite Anthropic (Claude), Groq (API compatible con OpenAI, con
+salidas estructuradas en modo estricto) y Ollama (modelo local). Se eligen
+por entorno, en dos cadenas:
+
+- `LLM_CHAIN`: correcciones y todo lo que el candidato lee y da por bueno.
+  Por defecto, `anthropic`.
+- `LLM_LIGHT_CHAIN`: contenido de práctica de bajo riesgo y mucho volumen
+  (enunciados de repaso, scripts de vocabulario). Por defecto, `ollama`.
+
+Cada cadena es una lista ordenada, p. ej. `LLM_CHAIN=groq,anthropic`. Si un
+proveedor no está disponible (429, sin conexión o 5xx), se usa el
+siguiente. Si devuelve JSON inválido, se reintenta una vez y, si vuelve a
+fallar, la API responde 502.
 
 ## Requisitos
 
@@ -144,7 +161,7 @@ pip install -r requirements.txt
 
 copy .env.example .env        # Windows
 # cp .env.example .env        # macOS/Linux
-# Edita backend/.env y pon tu ANTHROPIC_API_KEY real
+# Edita backend/.env: la clave del proveedor que uses (ANTHROPIC_API_KEY o GROQ_API_KEY)
 
 uvicorn app.main:app --reload --port 8000
 ```
@@ -183,7 +200,7 @@ peticiones a `/api/*` hacia el backend (ver `vite.config.ts`).
 ## Arranque con Docker (backend + vector DB)
 
 ```bash
-cp backend/.env.example backend/.env   # y añade tu ANTHROPIC_API_KEY
+cp backend/.env.example backend/.env   # y añade la clave de tu proveedor de LLM
 docker compose up --build
 ```
 
@@ -290,9 +307,9 @@ ruff check app scripts tests
 
 Cubren el troceado de documentos del RAG (`chunking.py`), el algoritmo de
 repetición espaciada (`spaced_repetition.py`), las bandas de puntuación y
-el cliente de Claude (con un cliente falso, sin llamadas reales a la API:
-errores de red, respuestas cortadas por `max_tokens`, llamada a la
-herramienta ausente), el servicio de Writing (enunciados, recuento de
+la capa de proveedores de LLM (sin llamadas reales: esquemas válidos en
+el modo estricto de Groq, paso al siguiente proveedor ante 429, sin conexión
+o 5xx, reintento ante JSON inválido y respuestas cortadas), el servicio de Writing (enunciados, recuento de
 palabras, corrección con banda y qué se guarda en la base de datos, con la
 IA y el RAG simulados), el de Reading (puntuación local de los ejercicios
 cerrados, corrección de los huecos por la IA, que el examen público no

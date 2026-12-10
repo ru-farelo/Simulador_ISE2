@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.db import init_db
 from app.core.vector_db import init_vector_db
 from app.routers import dashboard, learning, listening, planner, rag, reading, reinforcement, speaking, writing
+from app.services import llm_client
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -57,4 +58,4 @@ def health() -> dict[str, str]:
 @app.get("/api/about")
 def about() -> dict[str, str]:
     """Lo que la interfaz necesita para el aviso de IA: qué modelo corrige."""
-    return {"version": __version__, "ai_model": settings.anthropic_model}
+    return {"version": __version__, "ai_model": llm_client.describe()}

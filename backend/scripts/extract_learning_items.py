@@ -42,7 +42,7 @@ def _is_blacklisted_vocab(item: dict) -> bool:
     primary = re.sub(r"\s*\([^)]*\)\s*$", "", item["term"]).strip().lower()
     return primary in VOCAB_BLACKLIST
 from app.models.vector_models import ContextChunk  # noqa: E402
-from app.services.anthropic_client import AIServiceError, structured_completion  # noqa: E402
+from app.services.llm_client import AIServiceError, structured_completion  # noqa: E402
 
 # Processed first so their output can be spot-checked before the rest run —
 # these two have the cleanest, most structured chunks of the 15.

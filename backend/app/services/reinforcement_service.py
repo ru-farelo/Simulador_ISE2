@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.models.db_models import ErrorReinforcement, PracticeSession
 from app.models.reinforcement import DueReinforcementItem, ReinforcementReviewRequest, ReinforcementReviewResult
-from app.services.anthropic_client import structured_completion
+from app.services.llm_client import structured_completion
 from app.services.spaced_repetition import next_due_date, quality_from_correct, sm2_update
 
 VARIANTS_PER_ERROR = 2

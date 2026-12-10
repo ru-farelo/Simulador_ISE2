@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.models.speaking import ListeningPassage
 from app.services import listening_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 router = APIRouter(prefix="/api/listening", tags=["listening"])
 

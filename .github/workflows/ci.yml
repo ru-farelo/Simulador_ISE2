@@ -39,7 +39,7 @@ jobs:
         run: ruff check app scripts tests
       - name: Tests
         # Umbral de cobertura = suelo actual (~53 %). Súbelo a medida que crezcan los tests.
-        run: pytest -v --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=53
+        run: pytest -v --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=69
 
   frontend:
     runs-on: ubuntu-latest

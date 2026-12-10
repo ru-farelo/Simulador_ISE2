@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.models.learning import DueItem, LearningItemType, LearningReviewRequest, LearningReviewResult
 from app.services import learning_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 router = APIRouter(prefix="/api/learning", tags=["learning"])
 

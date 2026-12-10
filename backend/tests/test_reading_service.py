@@ -23,7 +23,7 @@ from app.models.reading_exam import (
     TrueFalseExerciseInternal,
 )
 from app.services import reading_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 EXAM_ID = "generated-test0001"
 

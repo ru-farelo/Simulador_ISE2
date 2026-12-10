@@ -19,7 +19,7 @@ from app.models.speaking import (
     SpeakingTurnRequest,
 )
 from app.services import speaking_service
-from app.services.anthropic_client import AIServiceError
+from app.services.llm_client import AIServiceError
 
 # --- dobles y constructores -----------------------------------------------------
 
